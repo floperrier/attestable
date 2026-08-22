@@ -19,12 +19,14 @@ const SENDER = 'Attestable <alertes@attestable.fr>'
 /**
  * Sends the relevé to the address that asked for it. Missing configuration is
  * silence rather than a failure: a development machine has no Resend key, and a
- * relevé is worth writing whether or not it can be announced.
+ * relevé is worth writing whether or not it can be announced. An empty variable
+ * counts as missing — it is what a half-finished setup leaves behind, and
+ * writing to Resend with an empty key would fail rather than stay silent.
  */
 export async function sendSurveyEmail(survey: StoredSurvey): Promise<void> {
   const key = process.env.RESEND_API_KEY
   const appUrl = process.env.APP_URL
-  if (key === undefined || appUrl === undefined) {
+  if (!key || !appUrl) {
     console.error('RESEND_API_KEY ou APP_URL manquante : le relevé ne sera pas annoncé par email.')
     return
   }

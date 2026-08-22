@@ -198,6 +198,19 @@ ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 cd "$ROOT"
 ENV_FILE="$ROOT/packages/app/.env"
 
+# ask_required KEY "Prompt" [secret] : redemande tant que rien n'est saisi. Une
+# valeur vide écrite dans .env n'est pas une valeur manquante — elle passe les
+# gardes du code et casse plus loin —, et une commande qui la reçoit échoue sur
+# un argument vide plutôt que de ne pas être lancée.
+ask_required() {
+  local key="$1" prompt="$2" secret="${3:-}"
+  while :; do
+    if [[ -n "$secret" ]]; then ask_secret "$key" "$prompt"; else ask "$key" "$prompt"; fi
+    [[ -n "${!key}" ]] && return 0
+    warn "Cette valeur est nécessaire. Ctrl-C pour reprendre plus tard."
+  done
+}
+
 banner "Attestable — provisionnement"
 
 stage "Le domaine attestable.fr, chez Infomaniak"
@@ -228,14 +241,14 @@ pause "Entrée quand Resend affiche Verified"
 stage "Resend : la clé d'API"
 open_url "https://resend.com/api-keys"
 step "Create API Key → permission Sending access → domaine attestable.fr."
-ask_secret RESEND_API_KEY "Coller la clé (elle ne sera plus affichée par Resend) :"
+ask_required RESEND_API_KEY "Coller la clé (elle ne sera plus affichée par Resend) :" secret
 write_env RESEND_API_KEY "$RESEND_API_KEY"
 
 stage "GCP : le projet du job de crawl"
 say "Le crawl tourne dans un job Cloud Run en europe-west9 (ADR-0005)."
 note "L'image du moteur n'existe pas encore : ce qui est provisionné ici, c'est le projet, sa facturation et le registre qui recevra l'image."
 note "L'identifiant est unique chez Google : « attestable » est probablement pris, « attestable-releve » ou un suffixe le seront moins."
-ask GCP_PROJECT_ID "Identifiant du projet GCP :"
+ask_required GCP_PROJECT_ID "Identifiant du projet GCP :"
 if gcloud projects describe "$GCP_PROJECT_ID" >/dev/null 2>&1; then
   note "Le projet $GCP_PROJECT_ID existe déjà."
 else
@@ -282,8 +295,12 @@ push_vercel_env() {
   fi
 }
 
-if vercel link --yes --project attestable-app --cwd "$ROOT/packages/app" >/dev/null 2>&1; then
-  ask APP_URL_PROD "URL publique de l'application (ex. https://app.attestable.fr) :"
+if ! vercel project ls 2>/dev/null | grep -qw attestable-app; then
+  warn "Le projet attestable-app n'existe pas encore : l'import n'a pas été fait."
+  note "Sans lui, vercel link créerait un projet fantôme, sans dépôt ni déploiement."
+  SKIPPED+=("variables d'environnement Vercel (projet attestable-app absent)")
+elif vercel link --yes --project attestable-app --cwd "$ROOT/packages/app" >/dev/null 2>&1; then
+  ask_required APP_URL_PROD "URL publique de l'application (ex. https://app.attestable.fr) :"
   for key in DATABASE_URL RESEND_API_KEY; do
     push_vercel_env "$key" "$(_existing "$key" || true)"
   done
