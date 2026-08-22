@@ -40,7 +40,13 @@ const SEVERITY_STYLES: Record<Severity, string> = {
   minor: 'bg-surface-inset text-text-secondary',
 }
 
-export default async function SurveyPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function SurveyPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>
+  searchParams: Promise<{ gravite?: string }>
+}) {
   const { id } = await params
   if (!UUID.test(id)) notFound()
 
@@ -50,8 +56,11 @@ export default async function SurveyPage({ params }: { params: Promise<{ id: str
   if (survey.status === 'pending' || survey.status === 'running') return <Progress survey={survey} />
   const failure = FAILURES[survey.status]
   if (failure !== undefined) return <Failure survey={survey} failure={failure} />
-  return <Finding survey={survey} />
+  return <Finding survey={survey} criticalOnly={(await searchParams).gravite === CRITICAL_ONLY} />
 }
+
+/** The only filter the relevé offers, and the value that arms it in the URL. */
+const CRITICAL_ONLY = 'critiques'
 
 /** The crawl advancing, page by page, read from the relevé and nothing pushed. */
 function Progress({ survey }: { survey: StoredSurvey }) {
@@ -119,12 +128,23 @@ function Failure({
  * constatée. `Report` would have been the name, and ADR-0007 refuses it — it
  * reintroduces in English the sense the glossary keeps out of « relevé ».
  */
-function Finding({ survey }: { survey: StoredSurvey }) {
+function Finding({ survey, criticalOnly }: { survey: StoredSurvey; criticalOnly: boolean }) {
   const conformity = score(survey)
   const counts = SEVERITY_ORDER.map((severity) => ({
     severity,
     count: survey.nonConformities.filter((n) => n.severity === severity).length,
   }))
+  // The filter lives in the URL rather than in a client component: the list is
+  // rendered on the server, and a filtered relevé stays a link one can send.
+  const shown = criticalOnly
+    ? survey.nonConformities.filter((n) => n.severity === 'critical')
+    : survey.nonConformities
+  const groups = counts
+    .map(({ severity }) => ({
+      severity,
+      items: shown.filter((n) => n.severity === severity),
+    }))
+    .filter((group) => group.items.length > 0)
 
   return (
     <div>
@@ -167,6 +187,13 @@ function Finding({ survey }: { survey: StoredSurvey }) {
         automatiquement, le reste relève d’un audit humain.
       </p>
 
+      {/* ADR-0002: the refusal is on the screen, not in terms nobody reads. */}
+      <p className="mt-2 text-[12.5px] leading-relaxed text-text-secondary">
+        Ce relevé ne conclut pas à la conformité et ne peut pas le faire : seul un audit humain des{' '}
+        {conformity.referentialCriteria} critères en est capable. Un score plein signifie que les
+        critères examinés ne sont violés sur aucune page, rien de plus.
+      </p>
+
       {!conformity.representative && (
         <p className="mt-4 rounded-xl border border-warning bg-warning-surface px-4 py-3 text-[12.5px] leading-relaxed text-warning">
           Relevé partiel : le périmètre n’a pas pu être chargé en entier. Le score ne couvre pas les
@@ -174,29 +201,97 @@ function Finding({ survey }: { survey: StoredSurvey }) {
         </p>
       )}
 
-      <h2 className="mt-9 text-lg font-semibold tracking-tight">
-        {counted(
-          survey.nonConformities.length,
-          'non-conformité constatée',
-          'non-conformités constatées',
+      <div className="mt-9 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-3">
+        {/* The count follows the filter: what is announced is what is listed. */}
+        <h2 className="text-lg font-semibold tracking-tight">
+          {counted(shown.length, 'non-conformité constatée', 'non-conformités constatées')}
+          {criticalOnly && ' sur les critiques'}
+        </h2>
+        {survey.nonConformities.length > 0 && (
+          <nav aria-label="Filtrer par gravité" className="flex gap-2">
+            <FilterLink id={survey.id} active={!criticalOnly}>
+              Toutes
+            </FilterLink>
+            <FilterLink id={survey.id} critical active={criticalOnly}>
+              Critiques uniquement
+            </FilterLink>
+          </nav>
         )}
-      </h2>
+      </div>
+
       {survey.nonConformities.length === 0 ? (
         <p className="mt-2 text-[13px] leading-relaxed text-text-secondary">
           Aucune non-conformité sur les critères examinés. Cela ne dit rien des{' '}
           {conformity.referentialCriteria - conformity.examinedCriteria} autres critères du
           référentiel.
         </p>
+      ) : shown.length === 0 ? (
+        <div className="mt-3 flex flex-col items-center rounded-xl border border-dashed border-line-strong bg-white px-6 py-10 text-center">
+          <p className="font-mono text-[10px] tracking-widest text-text-tertiary uppercase">
+            Aucun résultat
+          </p>
+          <h3 className="mt-2.5 text-[17px] font-semibold tracking-tight">
+            Aucune non-conformité ne correspond à ce filtre
+          </h3>
+          <p className="mt-1.5 max-w-sm text-[12.5px] leading-relaxed text-text-secondary">
+            Aucune non-conformité critique n’a été constatée. Les majeures et les mineures, elles,
+            restent à corriger.
+          </p>
+          <FilterLink id={survey.id} active={false} className="mt-4">
+            Afficher toutes les non-conformités
+          </FilterLink>
+        </div>
       ) : (
-        <ul className="mt-3 flex flex-col gap-2.5">
-          {survey.nonConformities.map((nonConformity) => (
-            <NonConformityItem key={nonConformity.axeRule} nonConformity={nonConformity} />
-          ))}
-        </ul>
+        groups.map(({ severity, items }) => (
+          <section key={severity} aria-labelledby={`gravite-${severity}`} className="mt-6">
+            <h3
+              id={`gravite-${severity}`}
+              className="font-mono text-[10.5px] tracking-widest text-text-secondary uppercase"
+            >
+              {items.length > 1
+                ? `${items.length} non-conformités ${SEVERITY_LABELS[severity]}s`
+                : `1 non-conformité ${SEVERITY_LABELS[severity]}`}
+            </h3>
+            <ul className="mt-2.5 flex flex-col gap-2.5">
+              {items.map((nonConformity) => (
+                <NonConformityItem key={nonConformity.axeRule} nonConformity={nonConformity} />
+              ))}
+            </ul>
+          </section>
+        ))
       )}
 
       <NewSurvey />
     </div>
+  )
+}
+
+/** One state of the gravité filter, as a link: a filtered relevé stays shareable. */
+function FilterLink({
+  id,
+  critical = false,
+  active,
+  className = '',
+  children,
+}: {
+  id: string
+  critical?: boolean
+  active: boolean
+  className?: string
+  children: string
+}) {
+  return (
+    <Link
+      href={critical ? `/releves/${id}?gravite=${CRITICAL_ONLY}` : `/releves/${id}`}
+      aria-current={active ? 'true' : undefined}
+      className={`rounded-lg border px-3 py-1.5 text-[12.5px] ${
+        active
+          ? 'border-text bg-text text-white'
+          : 'border-line-strong bg-white text-text-secondary hover:border-text-tertiary'
+      } ${className}`}
+    >
+      {children}
+    </Link>
   )
 }
 
