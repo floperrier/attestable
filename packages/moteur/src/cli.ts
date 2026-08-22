@@ -19,7 +19,12 @@ const EXECUTION_ERROR = 2
 
 const THRESHOLD_LABELS: Record<Threshold, string> = { ...SEVERITY_LABELS, none: 'aucun' }
 
-const USAGE = `Usage : attestable releve <url> [--fail-on=${THRESHOLDS.join('|')}]`
+const USAGE = [
+  `Usage : attestable releve <url> [--fail-on=${THRESHOLDS.join('|')}]`,
+  '',
+  'Codes de sortie : 0 relevé rendu et seuil non atteint · 1 seuil atteint ·',
+  "2 erreur d'exécution (usage invalide, site injoignable, crawl impossible).",
+].join('\n')
 
 // `parseArgs` refuses an option it does not know, and accepts `--fail-on x` as
 // well as `--fail-on=x`. Hand-rolled parsing failed open here: a mistyped flag
