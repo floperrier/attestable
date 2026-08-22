@@ -3,7 +3,7 @@ import { parseArgs } from 'node:util'
 import { failsThreshold, isThreshold, THRESHOLDS, type Threshold } from './threshold.ts'
 import { score } from './score.ts'
 import { survey, type Survey } from './survey.ts'
-import type { Severity } from './rgaa.ts'
+import { SEVERITY_LABELS } from './rgaa.ts'
 
 // The command carries the glossary's word, `releve`; `scan`, which CONTEXT.md
 // rejects, stays accepted because ticket 01 words it that way. Both are
@@ -17,11 +17,6 @@ const COMMANDS = ['releve', 'scan']
 const THRESHOLD_REACHED = 1
 const EXECUTION_ERROR = 2
 
-const SEVERITY_LABELS: Record<Severity, string> = {
-  critical: 'critique',
-  major: 'majeure',
-  minor: 'mineure',
-}
 const THRESHOLD_LABELS: Record<Threshold, string> = { ...SEVERITY_LABELS, none: 'aucun' }
 
 const USAGE = `Usage : attestable releve <url> [--fail-on=${THRESHOLDS.join('|')}]`

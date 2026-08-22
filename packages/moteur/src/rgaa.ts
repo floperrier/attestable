@@ -24,6 +24,13 @@ export type Severity = 'critical' | 'major' | 'minor'
  */
 export const SEVERITY_ORDER: Severity[] = ['critical', 'major', 'minor']
 
+/** How a gravité is named to whoever reads a relevé, in the CLI as on the web. */
+export const SEVERITY_LABELS: Record<Severity, string> = {
+  critical: 'critique',
+  major: 'majeure',
+  minor: 'mineure',
+}
+
 export type Criterion = { number: string; label: string; severity: Severity }
 
 const CRITERIA = {

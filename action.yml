@@ -28,8 +28,10 @@ runs:
       working-directory: ${{ github.action_path }}
       run: |
         corepack enable
-        pnpm install --prod --frozen-lockfile
-        pnpm exec playwright install --with-deps chromium
+        # Le moteur seul : l'application web du dépôt n'a rien à faire dans une
+        # intégration continue qui relève un site.
+        pnpm install --prod --frozen-lockfile --filter @attestable/moteur
+        pnpm --filter @attestable/moteur exec playwright install --with-deps chromium
 
     - name: Relevé
       shell: bash
@@ -46,7 +48,7 @@ runs:
       # bloquer la mise en production de l'autre : c'est un avertissement.
       run: |
         set +e
-        node src/cli.ts releve "$SITE" --fail-on="$FAIL_ON"
+        node packages/moteur/src/cli.ts releve "$SITE" --fail-on="$FAIL_ON"
         code=$?
         set -e
         if [ "$code" -eq 0 ] || [ "$code" -eq 1 ]; then

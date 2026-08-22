@@ -26,7 +26,7 @@ beforeEach(async () => {
 })
 
 test('the worker takes a demande and leaves a relevé behind it', async () => {
-  const id = await requestSurvey(db, fixture.url, 'agence@exemple.fr')
+  const id = (await requestSurvey(db, fixture.url, 'agence@exemple.fr'))!
 
   expect(await runNext(db)).toBe(id)
 
@@ -39,7 +39,7 @@ test('the worker takes a demande and leaves a relevé behind it', async () => {
 })
 
 test('the progression is readable from the relevé while the crawl runs', async () => {
-  const id = await requestSurvey(db, fixture.url, 'agence@exemple.fr')
+  const id = (await requestSurvey(db, fixture.url, 'agence@exemple.fr'))!
 
   const running = runNext(db)
   // Read the relevé the way the progression page does — every so often, from the
@@ -60,7 +60,7 @@ test('the progression is readable from the relevé while the crawl runs', async 
 })
 
 test('a site that forbids the crawl is a relevé bloqué, not a relevé échoué', async () => {
-  const id = await requestSurvey(db, forbidden.url, 'agence@exemple.fr')
+  const id = (await requestSurvey(db, forbidden.url, 'agence@exemple.fr'))!
 
   await runNext(db)
 
@@ -70,7 +70,7 @@ test('a site that forbids the crawl is a relevé bloqué, not a relevé échoué
 })
 
 test('a site behind a login is a relevé en authentification requise', async () => {
-  const id = await requestSurvey(db, authenticated.url, 'agence@exemple.fr')
+  const id = (await requestSurvey(db, authenticated.url, 'agence@exemple.fr'))!
 
   await runNext(db)
 
@@ -78,7 +78,7 @@ test('a site behind a login is a relevé en authentification requise', async () 
 })
 
 test('a site that does not answer is a relevé injoignable, with what happened', async () => {
-  const id = await requestSurvey(db, 'http://127.0.0.1:1/', 'agence@exemple.fr')
+  const id = (await requestSurvey(db, 'http://127.0.0.1:1/', 'agence@exemple.fr'))!
 
   await runNext(db)
 

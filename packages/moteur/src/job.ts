@@ -17,9 +17,9 @@ if (url === undefined) {
 const db = new Client({ connectionString: url })
 await db.connect()
 try {
-  // ponytail: the schema is created here because nothing else in the v1 exists
-  // to own it yet. It moves to the web application, which needs the tables
-  // before it can record a demande at all.
+  // The web application owns the schema — it needs the tables before it can
+  // record a demande at all — and this migrates too, so that the job stays
+  // runnable on a base the application has never touched. Both are idempotent.
   await migrate(db)
   const id = await runNext(db)
   console.log(id === undefined ? 'Aucun relevé en attente.' : `Relevé ${id} traité.`)

@@ -50,7 +50,7 @@ const finding: Survey = {
 }
 
 test('a relevé is born en attente, carrying the email and nothing else about who asked', async () => {
-  const id = await requestSurvey(db, 'https://exemple.fr/boutique', 'agence@exemple.fr')
+  const id = (await requestSurvey(db, 'https://exemple.fr/boutique', 'agence@exemple.fr'))!
 
   const stored = await readSurvey(db, id)
   expect(stored).toMatchObject({
@@ -69,7 +69,7 @@ test('a relevé is born en attente, carrying the email and nothing else about wh
 })
 
 test('a finding survives the base, gravest non-conformité first', async () => {
-  const id = await requestSurvey(db, 'https://exemple.fr/', 'agence@exemple.fr')
+  const id = (await requestSurvey(db, 'https://exemple.fr/', 'agence@exemple.fr'))!
   await claimSurvey(db)
   await saveSurvey(db, id, finding)
 
@@ -84,7 +84,7 @@ test('a finding survives the base, gravest non-conformité first', async () => {
 })
 
 test('a relevé terminé cannot be touched again', async () => {
-  const id = await requestSurvey(db, 'https://exemple.fr/', 'agence@exemple.fr')
+  const id = (await requestSurvey(db, 'https://exemple.fr/', 'agence@exemple.fr'))!
   await claimSurvey(db)
   await saveSurvey(db, id, finding)
 
@@ -110,7 +110,7 @@ test('a relevé terminé cannot be touched again', async () => {
 })
 
 test('the progression of a relevé en cours is readable, in pages sur total estimé', async () => {
-  const id = await requestSurvey(db, 'https://exemple.fr/', 'agence@exemple.fr')
+  const id = (await requestSurvey(db, 'https://exemple.fr/', 'agence@exemple.fr'))!
   await claimSurvey(db)
   await recordProgress(db, id, 3, 12)
 
@@ -122,7 +122,7 @@ test('the progression of a relevé en cours is readable, in pages sur total esti
 })
 
 test('a relevé partiel keeps its score and says it is not representative', async () => {
-  const id = await requestSurvey(db, 'https://exemple.fr/', 'agence@exemple.fr')
+  const id = (await requestSurvey(db, 'https://exemple.fr/', 'agence@exemple.fr'))!
   await claimSurvey(db)
   await saveSurvey(db, id, { ...finding, partial: true })
 
@@ -138,7 +138,7 @@ test.each([
   ['auth_required', 'authentification requise'],
   ['unreachable', 'le site ne répond pas'],
 ] as const)('the qualified failure %s is a state of the relevé', async (status, failure) => {
-  const id = await requestSurvey(db, 'https://exemple.fr/', 'agence@exemple.fr')
+  const id = (await requestSurvey(db, 'https://exemple.fr/', 'agence@exemple.fr'))!
   await claimSurvey(db)
   await failSurvey(db, id, status, failure)
 
@@ -148,9 +148,30 @@ test.each([
   expect(score(stored!).representative).toBe(false)
 })
 
+test('an address gets one relevé a day, and the base is what refuses the second', async () => {
+  expect(await requestSurvey(db, 'https://exemple.fr/', 'agence@exemple.fr')).toBeDefined()
+  expect(await requestSurvey(db, 'https://autre.fr/', 'agence@exemple.fr')).toBeUndefined()
+  // And pressing shift is not a second address.
+  expect(await requestSurvey(db, 'https://autre.fr/', 'Agence@Exemple.fr')).toBeUndefined()
+
+  // The day is spent for that address and for no other.
+  expect(await requestSurvey(db, 'https://exemple.fr/', 'voisine@exemple.fr')).toBeDefined()
+
+  // And it is spent for a day, not forever.
+  await db.query(
+    `update survey set requested_at = now() - interval '1 day' where email = $1`,
+    ['agence@exemple.fr'],
+  )
+  expect(await requestSurvey(db, 'https://exemple.fr/', 'agence@exemple.fr')).toBeDefined()
+})
+
+test('a demande without an email is refused: nothing is crawled for nobody', async () => {
+  await expect(requestSurvey(db, 'https://exemple.fr/', '')).rejects.toThrow()
+})
+
 test('a relevé is claimed once, oldest first', async () => {
-  const first = await requestSurvey(db, 'https://exemple.fr/', 'agence@exemple.fr')
-  const second = await requestSurvey(db, 'https://autre.fr/', 'agence@exemple.fr')
+  const first = (await requestSurvey(db, 'https://exemple.fr/', 'agence@exemple.fr'))!
+  const second = (await requestSurvey(db, 'https://autre.fr/', 'autre@exemple.fr'))!
 
   expect(await claimSurvey(db)).toMatchObject({ id: first, startUrl: 'https://exemple.fr/' })
   expect(await claimSurvey(db)).toMatchObject({ id: second })
@@ -158,7 +179,7 @@ test('a relevé is claimed once, oldest first', async () => {
 })
 
 test('a relevé left en cours too long is failed when it is read', async () => {
-  const id = await requestSurvey(db, 'https://exemple.fr/', 'agence@exemple.fr')
+  const id = (await requestSurvey(db, 'https://exemple.fr/', 'agence@exemple.fr'))!
   await claimSurvey(db)
   await db.query(`update survey set started_at = now() - interval '20 minutes' where id = $1`, [id])
 
@@ -166,7 +187,7 @@ test('a relevé left en cours too long is failed when it is read', async () => {
 })
 
 test('a relevé that waited a long time in the file still gets its crawl', async () => {
-  const id = await requestSurvey(db, 'https://exemple.fr/', 'agence@exemple.fr')
+  const id = (await requestSurvey(db, 'https://exemple.fr/', 'agence@exemple.fr'))!
   await db.query(`update survey set requested_at = now() - interval '2 hours' where id = $1`, [id])
   await claimSurvey(db)
 
@@ -176,7 +197,7 @@ test('a relevé that waited a long time in the file still gets its crawl', async
 })
 
 test('a relevé partiel closes on what it estimated, not on what it managed', async () => {
-  const id = await requestSurvey(db, 'https://exemple.fr/', 'agence@exemple.fr')
+  const id = (await requestSurvey(db, 'https://exemple.fr/', 'agence@exemple.fr'))!
   await claimSurvey(db)
   await recordProgress(db, id, 2, 12)
   await saveSurvey(db, id, { ...finding, partial: true })

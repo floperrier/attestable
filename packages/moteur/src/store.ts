@@ -73,7 +73,9 @@ const SCHEMA = [
      id uuid primary key default gen_random_uuid(),
      site_id uuid not null references site (id),
      start_url text not null,
-     email text not null,
+     -- No crawl starts before an email has been given: a column that cannot be
+     -- empty is what makes that a rule rather than a habit of the callers.
+     email text not null check (email <> ''),
      status text not null default 'pending'
        check (status in (${SURVEY_STATUSES.map((s) => `'${s}'`).join(', ')})),
      pages text[] not null default '{}',
@@ -94,6 +96,17 @@ const SCHEMA = [
      occurrences integer not null,
      primary key (survey_id, axe_rule)
    )`,
+  // One relevé per address per day, held by the base rather than by a read
+  // followed by a write: two demandes arriving together would both find the day
+  // free. The day is the Paris day, the one the visitor is living and the one
+  // the relevé is dated in — a bare cast to `date` would read whatever time zone
+  // the session happens to carry.
+  //
+  // ponytail: a relevé that failed spent the day all the same, which is severe
+  // on someone who mistyped their own site. Count only the relevés that produced
+  // something the day that costs a real visitor a real analysis.
+  `create unique index if not exists survey_daily_limit
+     on survey (email, ((requested_at at time zone 'Europe/Paris')::date))`,
   // Immutability is a rule of the base and not a habit of the callers: a relevé
   // that has left « en attente » or « en cours » is a constat, and a constat
   // that can be rewritten afterwards is worth nothing to whoever is shown it.
@@ -132,12 +145,23 @@ export async function migrate(db: Db): Promise<void> {
   for (const statement of SCHEMA) await db.query(statement)
 }
 
+/** What Postgres raises when a unique index refuses a row. */
+const UNIQUE_VIOLATION = '23505'
+
 /**
- * Records a demande de relevé and returns its identifier. Nothing is crawled
- * here: the relevé is born « en attente » and a worker picks it up, because
- * twenty pages in a browser fit in no request/response cycle.
+ * Records a demande de relevé and returns its identifier, or nothing when the
+ * address has already had its relevé today: one analysis per address per day is
+ * how abuse is contained without authentication, and the public scanner is the
+ * only caller that goes through here.
+ *
+ * Nothing is crawled here: the relevé is born « en attente » and a worker picks
+ * it up, because twenty pages in a browser fit in no request/response cycle.
  */
-export async function requestSurvey(db: Db, startUrl: string, email: string): Promise<string> {
+export async function requestSurvey(
+  db: Db,
+  startUrl: string,
+  email: string,
+): Promise<string | undefined> {
   const origin = new URL(startUrl).origin
   const site = await db.query(
     `insert into site (origin) values ($1)
@@ -145,11 +169,18 @@ export async function requestSurvey(db: Db, startUrl: string, email: string): Pr
      returning id`,
     [origin],
   )
-  const survey = await db.query(
-    `insert into survey (site_id, start_url, email) values ($1, $2, $3) returning id`,
-    [site.rows[0].id, startUrl, email],
-  )
-  return survey.rows[0].id
+  const survey = await db
+    .query(
+      // The address is lowercased, or the limit of one a day is sidestepped by
+      // pressing shift: two spellings of one mailbox are one address.
+      `insert into survey (site_id, start_url, email) values ($1, $2, lower($3)) returning id`,
+      [site.rows[0].id, startUrl, email],
+    )
+    .catch((error: { code?: string }) => {
+      if (error.code === UNIQUE_VIOLATION) return undefined
+      throw error
+    })
+  return survey?.rows[0].id
 }
 
 /**
