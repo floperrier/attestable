@@ -35,6 +35,10 @@ _Avoid_: règle, norme, point
 Le classement d'une non-conformité en critique, majeure ou mineure, selon l'impact d'usage et non selon la difficulté de correction.
 _Avoid_: priorité, sévérité, criticité
 
+**Seuil de gravité** :
+La gravité à partir de laquelle un relevé fait échouer un build. Il est absolu : il nomme une gravité, et ne se compare jamais à un relevé antérieur. Un site déjà fautif ne passe donc pas un build au motif qu'il ne s'est pas dégradé.
+_Avoid_: seuil de sévérité, contrôle, budget, max_drop
+
 **Score de conformité** :
 La part des critères RGAA automatisables qu'un site ne viole sur aucune page, exprimée sur 100. Voir ADR-0001.
 _Avoid_: note, indice, pourcentage, taux
@@ -78,7 +82,8 @@ identifiant, celui-ci :
 | Non-conformité | `NonConformity` |
 | Critère RGAA | `Criterion`, champ `criterion` |
 | Règle axe | champ `axeRule`, `EXECUTED_RULES`, `criterionForRule()` |
-| Gravité | `Severity`, valeurs `critical` / `major` / `minor` |
+| Gravité | `Severity`, valeurs `critical` / `major` / `minor`, ordre `SEVERITY_ORDER` |
+| Seuil de gravité | `Threshold`, `failsThreshold()`, entrée `fail_on` |
 | Crawl | `crawl()` |
 | Périmètre | `scope` |
 | Site | `Site` |

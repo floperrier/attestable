@@ -1,0 +1,55 @@
+name: Attestable — relevé RGAA
+description: >
+  Relève les non-conformités RGAA d'un site et fait échouer le build au-delà
+  d'un seuil de gravité. Constat automatisé, jamais un audit.
+author: Attestable
+
+inputs:
+  site:
+    description: URL de départ du site à relever. Le périmètre en est déduit.
+    required: true
+  fail_on:
+    description: >
+      Seuil de gravité absolu à partir duquel le build échoue : critical, major,
+      minor, ou none pour relever sans jamais échouer. Le seuil nomme une
+      gravité, et ne se compare jamais à un relevé antérieur.
+    required: false
+    default: critical
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+
+    - name: Installer le relevé
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: |
+        corepack enable
+        pnpm install --prod --frozen-lockfile
+        pnpm exec playwright install --with-deps chromium
+
+    - name: Relevé
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      # Les entrées passent par l'environnement et non par interpolation dans le
+      # script : une URL est une donnée, pas du shell.
+      env:
+        SITE: ${{ inputs.site }}
+        FAIL_ON: ${{ inputs.fail_on }}
+      # Les deux codes de sortie de la CLI ne se valent pas ici. 1 signifie que
+      # le seuil est atteint, et le build doit échouer. 2 signifie que le relevé
+      # n'a pas pu être produit — panne réseau, site injoignable, robots.txt qui
+      # interdit le crawl — et une indisponibilité passagère de l'un ne doit pas
+      # bloquer la mise en production de l'autre : c'est un avertissement.
+      run: |
+        set +e
+        node src/cli.ts releve "$SITE" --fail-on="$FAIL_ON"
+        code=$?
+        set -e
+        if [ "$code" -eq 0 ] || [ "$code" -eq 1 ]; then
+          exit "$code"
+        fi
+        echo "::warning title=Relevé impossible::Aucun relevé n'a pu être produit (code $code) : le seuil « $FAIL_ON » n'a pas été vérifié, et le build n'est pas bloqué."

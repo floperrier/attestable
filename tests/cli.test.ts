@@ -78,3 +78,58 @@ test('a relevé blocked by robots.txt is rendered as such, and not as a site in 
 test('invalid usage exits with the execution-error code', async () => {
   await expect(run('node', [cli, 'releve'])).rejects.toMatchObject({ code: 2 })
 })
+
+test('without a seuil, a relevé with non-conformities still exits without failing', async () => {
+  const { stdout } = await run('node', [cli, 'releve', `${fixture.url}/fautive.html`])
+
+  expect(stdout).not.toContain('Seuil de gravité')
+})
+
+test('a seuil reached fails, and says so after listing the non-conformities', async () => {
+  await expect(
+    run('node', [cli, 'releve', `${fixture.url}/fautive.html`, '--fail-on=critical']),
+  ).rejects.toMatchObject({
+    code: 1,
+    stdout: expect.stringContaining("critique 1.1   Image porteuse d'information"),
+  })
+})
+
+test('the seuil reached is named in the output a CI reads', async () => {
+  await expect(
+    run('node', [cli, 'releve', `${fixture.url}/fautive.html`, '--fail-on=critical']),
+  ).rejects.toMatchObject({
+    stdout: expect.stringContaining('Seuil de gravité « critique » atteint.'),
+  })
+})
+
+test('a seuil not reached passes', async () => {
+  const { stdout } = await run('node', [cli, 'releve', cleanSite.url, '--fail-on=critical'])
+
+  expect(stdout).not.toContain('Seuil de gravité')
+})
+
+test('a seuil reached and an execution error carry distinct exit codes', async () => {
+  // A network outage must not read as a seuil reached: a passing outage would
+  // otherwise block a release the référentiel has nothing to say about.
+  await expect(
+    run('node', [cli, 'releve', 'http://127.0.0.1:1/', '--fail-on=critical']),
+  ).rejects.toMatchObject({ code: 2 })
+})
+
+test('an unknown seuil is a usage error, and not a seuil reached', async () => {
+  await expect(
+    run('node', [cli, 'releve', cleanSite.url, '--fail-on=bloquant']),
+  ).rejects.toMatchObject({ code: 2 })
+})
+
+test('the seuil is also read in its spaced form', async () => {
+  await expect(
+    run('node', [cli, 'releve', `${fixture.url}/fautive.html`, '--fail-on', 'critical']),
+  ).rejects.toMatchObject({ code: 1 })
+})
+
+test('a mistyped flag is refused, and never silently disarms the seuil', async () => {
+  await expect(
+    run('node', [cli, 'releve', `${fixture.url}/fautive.html`, '--fail-onn=critical']),
+  ).rejects.toMatchObject({ code: 2 })
+})

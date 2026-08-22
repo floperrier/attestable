@@ -2,7 +2,7 @@ import { AxeBuilder } from '@axe-core/playwright'
 import { chromium } from 'playwright'
 import { assertPublicUrl, robots } from './boundary.ts'
 import { crawl, DEFAULT_SCOPE, type Scope } from './crawl.ts'
-import { criterionForRule, EXECUTED_RULES, type Severity } from './rgaa.ts'
+import { criterionForRule, EXECUTED_RULES, SEVERITY_ORDER, type Severity } from './rgaa.ts'
 
 /** A constated violation of an RGAA criterion, attached to the axe rule that produced it. */
 export type NonConformity = {
@@ -28,8 +28,6 @@ export type Survey = {
    */
   blockedByRobots: boolean
 }
-
-const SEVERITY_ORDER: Severity[] = ['critical', 'major', 'minor']
 
 /**
  * The main seam: crawls the site within its périmètre, runs the axe rules

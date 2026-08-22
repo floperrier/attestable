@@ -17,6 +17,13 @@
 
 export type Severity = 'critical' | 'major' | 'minor'
 
+/**
+ * The gravités from the gravest down. The single place this order is written:
+ * sorting a relevé and arming a threshold both read it from here, so neither can
+ * drift from the other.
+ */
+export const SEVERITY_ORDER: Severity[] = ['critical', 'major', 'minor']
+
 export type Criterion = { number: string; label: string; severity: Severity }
 
 const CRITERIA = {

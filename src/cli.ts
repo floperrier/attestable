@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { parseArgs } from 'node:util'
+import { failsThreshold, isThreshold, THRESHOLDS, type Threshold } from './threshold.ts'
 import { score } from './score.ts'
 import { survey, type Survey } from './survey.ts'
 import type { Severity } from './rgaa.ts'
@@ -8,8 +10,11 @@ import type { Severity } from './rgaa.ts'
 // user-facing, hence French (ADR-0007).
 const COMMANDS = ['releve', 'scan']
 
-// 0: survey rendered. 2: execution error. Exit code 1 is reserved for a failed
-// check (severity threshold), which belongs to ticket 06.
+// 0: relevé rendered, seuil not reached. 1: seuil reached. 2: execution error.
+// The last two are kept apart on purpose: a continuous integration must be able
+// to tell a site that violates the référentiel from a crawl that could not run
+// at all, so that a network outage does not block a release.
+const THRESHOLD_REACHED = 1
 const EXECUTION_ERROR = 2
 
 const SEVERITY_LABELS: Record<Severity, string> = {
@@ -17,22 +22,50 @@ const SEVERITY_LABELS: Record<Severity, string> = {
   major: 'majeure',
   minor: 'mineure',
 }
+const THRESHOLD_LABELS: Record<Threshold, string> = { ...SEVERITY_LABELS, none: 'aucun' }
 
-const [command, url] = process.argv.slice(2)
+const USAGE = `Usage : attestable releve <url> [--fail-on=${THRESHOLDS.join('|')}]`
 
-if (command === undefined || !COMMANDS.includes(command) || url === undefined) {
-  console.error('Usage : attestable releve <url>')
-  process.exit(EXECUTION_ERROR)
+// `parseArgs` refuses an option it does not know, and accepts `--fail-on x` as
+// well as `--fail-on=x`. Hand-rolled parsing failed open here: a mistyped flag
+// disarmed the seuil it was meant to arm, and the build passed without a word.
+let parsed
+try {
+  parsed = parseArgs({
+    allowPositionals: true,
+    options: { 'fail-on': { type: 'string', default: 'none' } },
+  })
+} catch {
+  quit(USAGE)
+}
+
+const [command, url] = parsed.positionals
+const failOn = parsed.values['fail-on']
+
+if (command === undefined || !COMMANDS.includes(command) || url === undefined) quit(USAGE)
+if (!isThreshold(failOn)) {
+  quit(`Seuil inconnu : ${failOn}. Valeurs acceptées : ${THRESHOLDS.join(', ')}.`)
 }
 
 try {
   const result = await survey(url)
   console.log(render(result))
   // The block is rendered as the state of the relevé and not as a generic
-  // error, but no relevé was produced: a build must not read it as a pass.
+  // error, but no relevé was produced: a build must not read it as a pass, and
+  // must not read it as a seuil reached either.
   if (result.blockedByRobots) process.exit(EXECUTION_ERROR)
+  if (failsThreshold(result, failOn)) {
+    console.log(`\nSeuil de gravité « ${THRESHOLD_LABELS[failOn]} » atteint.`)
+    process.exit(THRESHOLD_REACHED)
+  }
 } catch (error) {
   console.error(`Relevé impossible : ${error instanceof Error ? error.message : error}`)
+  process.exit(EXECUTION_ERROR)
+}
+
+/** Refuses to run, on stderr: never a seuil reached, always an execution error. */
+function quit(message: string): never {
+  console.error(message)
   process.exit(EXECUTION_ERROR)
 }
 
