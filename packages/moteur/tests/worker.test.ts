@@ -1,5 +1,5 @@
 import { PGlite } from '@electric-sql/pglite'
-import { afterAll, beforeAll, beforeEach, expect, test } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest'
 import { score } from '../src/score.ts'
 import { migrate, readSurvey, requestSurvey } from '../src/store.ts'
 import { runNext } from '../src/worker.ts'
@@ -85,6 +85,30 @@ test('a site that does not answer is a relevé injoignable, with what happened',
   expect(await readSurvey(db, id)).toMatchObject({
     status: 'unreachable',
     failure: expect.stringMatching(/aucune page/),
+  })
+})
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.unstubAllEnvs()
+})
+
+test('the relevé is announced by email once the crawl is over', async () => {
+  vi.stubEnv('RESEND_API_KEY', 'clé')
+  vi.stubEnv('APP_URL', 'https://app.attestable.fr')
+  const fetched = vi.fn(async (_url: string, _init?: RequestInit) => new Response('{}'))
+  vi.stubGlobal('fetch', fetched)
+  const id = (await requestSurvey(db, fixture.url, 'agence@exemple.fr'))!
+
+  await runNext(db)
+
+  // The crawl fetches too — robots.txt among others — so the call to Resend is
+  // picked out by where it went rather than by being the first one.
+  const call = fetched.mock.calls.find(([url]) => url.includes('resend.com'))
+  expect(call).toBeDefined()
+  expect(JSON.parse(String(call![1]?.body))).toMatchObject({
+    to: 'agence@exemple.fr',
+    text: expect.stringContaining(`https://app.attestable.fr/releves/${id}`),
   })
 })
 

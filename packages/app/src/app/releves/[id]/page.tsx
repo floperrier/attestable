@@ -2,37 +2,17 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { SEVERITY_LABELS, SEVERITY_ORDER, type Severity } from '@attestable/moteur/rgaa.ts'
 import { score } from '@attestable/moteur/score.ts'
-import { readSurvey, type StoredSurvey, type SurveyStatus } from '@attestable/moteur/store.ts'
+import { readSurvey, type StoredSurvey } from '@attestable/moteur/store.ts'
 import type { NonConformity } from '@attestable/moteur/survey.ts'
+import { counted, SURVEY_FAILURES } from '@attestable/moteur/wording.ts'
 import { db } from '../../../db.ts'
 import { AutoRefresh } from './auto-refresh.tsx'
-
-/** A count and the noun it agrees with, French plural included. */
-function counted(count: number, one: string, many: string): string {
-  return `${count} ${count > 1 ? many : one}`
-}
 
 // The progression is read from the relevé at each request: there is nothing
 // here to cache, and a cached progression would never move.
 export const dynamic = 'force-dynamic'
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-
-/** What a relevé that produced nothing says instead of a score. */
-const FAILURES: Partial<Record<SurveyStatus, { title: string; body: string }>> = {
-  blocked_by_robots: {
-    title: 'Relevé bloqué par robots.txt',
-    body: "Le site interdit le crawl de cette adresse. Rien n'a été parcouru, et il n'y a donc pas de score : un site interdit n'est pas un site fautif.",
-  },
-  auth_required: {
-    title: 'Authentification requise',
-    body: "Le site demande des identifiants. L'analyse gratuite ne parcourt que des pages publiques.",
-  },
-  unreachable: {
-    title: 'Site injoignable',
-    body: "Aucune page n'a pu être chargée à cette adresse. Vérifiez-la, puis relancez le relevé.",
-  },
-}
 
 const SEVERITY_STYLES: Record<Severity, string> = {
   critical: 'bg-critical-surface text-critical',
@@ -54,7 +34,7 @@ export default async function SurveyPage({
   if (survey === undefined) notFound()
 
   if (survey.status === 'pending' || survey.status === 'running') return <Progress survey={survey} />
-  const failure = FAILURES[survey.status]
+  const failure = SURVEY_FAILURES[survey.status]
   if (failure !== undefined) return <Failure survey={survey} failure={failure} />
   return <Finding survey={survey} criticalOnly={(await searchParams).gravite === CRITICAL_ONLY} />
 }
