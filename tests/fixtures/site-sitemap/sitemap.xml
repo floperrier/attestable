@@ -3,4 +3,6 @@
   <url><loc>%SITE%/index.html</loc></url>
   <url><loc>%SITE%/liee.html</loc></url>
   <url><loc>%SITE%/non-liee.html</loc></url>
+  <!-- Déclarée mais absente du site : le relevé est alors partiel. -->
+  <url><loc>%SITE%/disparue.html</loc></url>
 </urlset>

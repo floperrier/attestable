@@ -8,11 +8,16 @@ const cli = new URL('../src/cli.ts', import.meta.url).pathname
 
 let fixture: Awaited<ReturnType<typeof serveFixture>>
 let sitemapSite: Awaited<ReturnType<typeof serveFixture>>
+let cleanSite: Awaited<ReturnType<typeof serveFixture>>
 
 beforeAll(async () => {
-  ;[fixture, sitemapSite] = await Promise.all([serveFixture(), serveFixture('site-sitemap')])
+  ;[fixture, sitemapSite, cleanSite] = await Promise.all([
+    serveFixture(),
+    serveFixture('site-sitemap'),
+    serveFixture('site-large'),
+  ])
 })
-afterAll(() => Promise.all([fixture.close(), sitemapSite.close()]))
+afterAll(() => Promise.all([fixture.close(), sitemapSite.close(), cleanSite.close()]))
 
 test('the command lists non-conformities with their severity and axe rule', async () => {
   const { stdout } = await run('node', [cli, 'releve', `${fixture.url}/fautive.html`])
@@ -27,6 +32,30 @@ test('the command says how many pages the relevé covered', async () => {
 
   expect(stdout).toContain('3 pages relevées.')
   expect(stdout).toContain('Aucune non-conformité constatée')
+})
+
+test('the command shows the score next to the share of the référentiel it left out', async () => {
+  const { stdout } = await run('node', [cli, 'releve', `${fixture.url}/fautive.html`])
+
+  expect(stdout).toContain('Score de conformité : 73/100')
+  expect(stdout).toContain('Critères examinés : 15 sur les 106 du référentiel, soit 86 % non examinés.')
+})
+
+test('a flawless relevé is rendered as a score, never as a verdict of conformity', async () => {
+  const { stdout } = await run('node', [cli, 'releve', cleanSite.url])
+
+  // ADR-0002 : 100/100 sur les critères examinés, et rien qui ressemble à
+  // « site conforme » — seul l'audit humain peut le dire.
+  expect(stdout).toContain('Score de conformité : 100/100')
+  expect(stdout).toContain('peut conclure à la conformité')
+  expect(stdout).not.toMatch(/\bconforme\b/)
+})
+
+test('a partial relevé says its score is not representative', async () => {
+  const { stdout } = await run('node', [cli, 'releve', sitemapSite.url])
+
+  expect(stdout).toContain('Relevé partiel')
+  expect(stdout).toContain("n'est pas représentatif")
 })
 
 test('`scan`, the word from the ticket, stays accepted', async () => {

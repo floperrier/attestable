@@ -66,6 +66,15 @@ const RULE_TO_CRITERION: Record<string, keyof typeof CRITERIA> = {
   region: '12.6',
 }
 
+/**
+ * The criteria a survey examines: the automatable ones this mapping covers, and
+ * the denominator of the score (ADR-0001).
+ */
+export const EXAMINED_CRITERIA = Object.keys(CRITERIA)
+
+/** The 106 criteria of RGAA 4.1, of which a survey examines the automatable share. */
+export const REFERENTIAL_CRITERIA = 106
+
 /** The axe rules a survey executes: those, and only those, it can attach to a criterion. */
 export const EXECUTED_RULES = Object.keys(RULE_TO_CRITERION)
 

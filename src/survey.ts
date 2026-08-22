@@ -19,6 +19,8 @@ export type Survey = {
   timestamp: string
   pages: string[]
   nonConformities: NonConformity[]
+  /** True when a page of the périmètre could not be loaded: the relevé does not cover it whole. */
+  partial: boolean
 }
 
 const SEVERITY_ORDER: Severity[] = ['critical', 'major', 'minor']
@@ -35,8 +37,9 @@ export async function survey(url: string, scope: Scope = DEFAULT_SCOPE): Promise
     const context = await browser.newContext()
     const pages: string[] = []
     const nonConformities = new Map<string, NonConformity>()
+    let unreachable = 0
 
-    for await (const page of crawl(context, url, scope)) {
+    for await (const page of crawl(context, url, scope, () => unreachable++)) {
       const pageUrl = page.url()
       pages.push(pageUrl)
       const results = await new AxeBuilder({ page }).withRules(EXECUTED_RULES).analyze()
@@ -70,6 +73,7 @@ export async function survey(url: string, scope: Scope = DEFAULT_SCOPE): Promise
       startUrl: url,
       timestamp: new Date().toISOString(),
       pages,
+      partial: unreachable > 0,
       nonConformities: [...nonConformities.values()].sort(bySeverityThenCriterion),
     }
   } finally {

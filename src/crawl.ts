@@ -17,12 +17,14 @@ const NOT_A_PAGE =
  * the start URL. Unreachable pages are skipped rather than failing the crawl.
  *
  * The same `Page` is reused throughout, so a consumer must be done with it
- * before asking for the next one.
+ * before asking for the next one. `onUnreachable` is called for each page of the
+ * périmètre that could not be loaded, which is what makes a relevé partial.
  */
 export async function* crawl(
   context: BrowserContext,
   startUrl: string,
   scope: Scope,
+  onUnreachable: () => void,
 ): AsyncGenerator<Page> {
   const origin = new URL(startUrl).origin
   const declared = await sitemapPages(context, origin)
@@ -36,7 +38,10 @@ export async function* crawl(
   while (queue.length > 0 && surveyed.size < scope.maxPages) {
     const [url, depth] = queue.shift()!
     const response = await page.goto(url, { waitUntil: 'load' }).catch(() => null)
-    if (response === null || !response.ok()) continue
+    if (response === null || !response.ok()) {
+      onUnreachable()
+      continue
+    }
 
     // Where a redirect landed, which is what gets recorded: off the site is out
     // of the périmètre, and onto a page already surveyed would count its

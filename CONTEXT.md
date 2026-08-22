@@ -39,6 +39,14 @@ _Avoid_: priorité, sévérité, criticité
 La part des critères RGAA automatisables qu'un site ne viole sur aucune page, exprimée sur 100. Voir ADR-0001.
 _Avoid_: note, indice, pourcentage, taux
 
+**Relevé partiel** :
+Un relevé dont le périmètre n'a pas pu être chargé en entier. Il porte un score, explicitement signalé comme non représentatif.
+_Avoid_: relevé incomplet, relevé échoué
+
+**Part non examinée** :
+La part du référentiel qu'un relevé ne regarde pas, affichée à côté du score pour qu'un score plein ne se lise pas comme une conformité.
+_Avoid_: couverture, taux de couverture
+
 **Périmètre** :
 L'ensemble des pages qu'un site autorise au crawl : URL de départ, profondeur, pages prioritaires.
 _Avoid_: scope, portée, couverture
@@ -70,7 +78,9 @@ identifiant, celui-ci :
 | Crawl | `crawl()` |
 | Périmètre | `scope` |
 | Site | `Site` |
-| Score de conformité | `score` |
+| Score de conformité | `score`, `Score` |
+| Relevé partiel | champ `partial`, `representative` |
+| Part non examinée | `unexaminedShare` |
 | Déclaration d'accessibilité | `AccessibilityStatement` |
 | Schéma pluriannuel | `MultiYearPlan` |
 | Agence | `Agency` |

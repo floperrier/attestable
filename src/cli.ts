@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { score } from './score.ts'
 import { survey, type Survey } from './survey.ts'
 import type { Severity } from './rgaa.ts'
 
@@ -33,7 +34,22 @@ try {
 
 function render(result: Survey): string {
   const pages = sentence(result.pages.length, 'page relevée', 'pages relevées')
-  const lines = [`Relevé de ${result.startUrl}`, pages, '']
+  const conformityScore = score(result)
+  const lines = [
+    `Relevé de ${result.startUrl}`,
+    pages,
+    '',
+    `Score de conformité : ${conformityScore.value}/100`,
+    `Critères examinés : ${conformityScore.examinedCriteria} sur les ${conformityScore.referentialCriteria} du référentiel,` +
+      ` soit ${conformityScore.unexaminedShare} % non examinés.`,
+  ]
+  if (!conformityScore.representative) {
+    lines.push(
+      "Relevé partiel : le périmètre n'a pas pu être chargé en entier. Le score",
+      'ne couvre pas les pages manquantes et n\'est pas représentatif.',
+    )
+  }
+  lines.push('')
 
   if (result.nonConformities.length === 0) {
     lines.push('Aucune non-conformité constatée sur les critères examinés.')

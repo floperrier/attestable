@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, expect, test } from 'vitest'
+import { score } from '../src/score.ts'
 import { survey } from '../src/survey.ts'
 import { serveFixture } from './fixtures/server.ts'
 
@@ -89,6 +90,24 @@ test('the cap holds whatever the source of the pages, nearest pages first', asyn
   // Breadth first: what the cap leaves room for are neighbours of the start URL,
   // and not the head of the deepest branch a traversal in depth would have taken.
   expect(paths(result.pages, fixture.url)).toEqual(['/', '/fautive-2.html', '/fautive.html'])
+})
+
+test('the fixture site scores what its violated criteria say it scores', async () => {
+  const result = await survey(fixture.url)
+
+  // Le site viole 1.1, 3.2, 9.1 et 11.1 : 4 des 15 critères examinés. Les 11
+  // autres tiennent, soit 11 / 15 = 73,33 → 73.
+  expect(score(result).value).toBe(73)
+  expect(score(result).representative).toBe(true)
+})
+
+test('a page declared by the sitemap but missing makes the relevé partial', async () => {
+  const result = await survey(sitemapSite.url)
+
+  // `/disparue.html` est déclarée et introuvable : le score reste calculé, mais
+  // il ne couvre pas tout le périmètre déclaré.
+  expect(result.partial).toBe(true)
+  expect(score(result)).toMatchObject({ value: 100, representative: false })
 })
 
 test('a start URL that never loads is an error, not an empty relevé', async () => {
