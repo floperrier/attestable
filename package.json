@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "pnpm --filter @attestable/app dev",
     "worker": "pnpm --filter @attestable/moteur worker",
+    "vitrine": "pnpm --filter @attestable/vitrine dev",
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",
     "prepare": "husky"

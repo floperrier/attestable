@@ -7,6 +7,7 @@ import type { NonConformity } from '@attestable/moteur/survey.ts'
 import { counted, SURVEY_FAILURES } from '@attestable/moteur/wording.ts'
 import { db } from '../../../db.ts'
 import { AutoRefresh } from './auto-refresh.tsx'
+import { EXAMPLE_ID, EXAMPLE_SURVEY } from './example.ts'
 
 // The progression is read from the relevé at each request: there is nothing
 // here to cache, and a cached progression would never move.
@@ -28,15 +29,38 @@ export default async function SurveyPage({
   searchParams: Promise<{ gravite?: string }>
 }) {
   const { id } = await params
+  const criticalOnly = (await searchParams).gravite === CRITICAL_ONLY
+  if (id === EXAMPLE_ID) return <Example criticalOnly={criticalOnly} />
   if (!UUID.test(id)) notFound()
 
   const survey = await readSurvey(await db(), id)
   if (survey === undefined) notFound()
 
-  if (survey.status === 'pending' || survey.status === 'running') return <Progress survey={survey} />
+  if (survey.status === 'pending' || survey.status === 'running')
+    return <Progress survey={survey} />
   const failure = SURVEY_FAILURES[survey.status]
   if (failure !== undefined) return <Failure survey={survey} failure={failure} />
-  return <Finding survey={survey} criticalOnly={(await searchParams).gravite === CRITICAL_ONLY} />
+  return <Finding survey={survey} criticalOnly={criticalOnly} />
+}
+
+/**
+ * The relevé the site vitrine links to, shown by this very screen and said to
+ * be an example: a visitor judges the analysis on what it really renders, and
+ * is told in the same breath that nothing here was measured on their site.
+ */
+function Example({ criticalOnly }: { criticalOnly: boolean }) {
+  return (
+    <>
+      <p className="mb-7 rounded-xl border border-line bg-surface-inset px-4 py-3 text-[12.5px] leading-relaxed text-text-secondary">
+        Rapport d’exemple, sur un site fictif. Rien n’a été relevé ici : cette page montre ce qu’un
+        relevé rend, avant de vous demander quoi que ce soit.{' '}
+        <Link href="/" className="text-brand underline decoration-1 underline-offset-2">
+          Analyser votre site
+        </Link>
+      </p>
+      <Finding survey={EXAMPLE_SURVEY} criticalOnly={criticalOnly} />
+    </>
+  )
 }
 
 /** The only filter the relevé offers, and the value that arms it in the URL. */

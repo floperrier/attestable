@@ -1,3 +1,7 @@
+---
+status: amended — le rapport d'exemple est servi par l'application, non par la vitrine
+---
+
 # Next sur Vercel, vitrine Astro séparée, et trois services managés
 
 L'application est une application Next.js en App Router, déployée sur Vercel sur
@@ -35,6 +39,16 @@ indexée et est entièrement statique ; l'application ne l'est pas. Le seul poin
 de couture entre les deux — le formulaire — est justement celui qu'on refuse de
 partager. Le rapport d'exemple exigé par le produit est une page statique de la
 vitrine, sans base.
+
+**Amendement : le rapport d'exemple reste dans l'application.** La condition
+« sans base » tient — le relevé d'exemple est une valeur écrite en clair, et
+aucune requête ne part — mais la page vit à `app.attestable.fr/releves/exemple`,
+servie par l'écran de relevé lui-même, et la vitrine n'a qu'un lien vers elle.
+En faire une page de la vitrine imposait une seconde implémentation de l'écran
+de rapport, dans un autre langage de gabarit : les deux auraient divergé, et
+c'est précisément l'écran dont un visiteur juge le produit. Le prix de
+l'amendement est que la page d'exemple dépend de la disponibilité de
+l'application, et du plan Vercel que cet ADR qualifie de sursis daté.
 
 **Un rapport document plutôt qu'une interface.** L'application est interactive,
 mais un relevé reste isolé : pas d'historique, pas de comparaison entre relevés

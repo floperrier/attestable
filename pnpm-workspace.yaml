@@ -1,2 +1,6 @@
 packages:
   - packages/*
+
+allowBuilds:
+  # Astro depends on esbuild, whose install script puts the platform binary in place.
+  esbuild: true

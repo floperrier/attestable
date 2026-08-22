@@ -1,0 +1,29 @@
+/*
+ * The theme is the application's, imported and not copied: `design/TOKENS.md`
+ * gets one transcription in this repository, and two of them would drift
+ * without anything saying so.
+ */
+@import '@attestable/app/globals.css';
+
+/*
+ * The dark positionnement panel of the maquette, whose colours `design/TOKENS.md`
+ * does not extract because they appear on that panel alone. They are tokens all
+ * the same, so that the AA reserve is checked here rather than at each use: on
+ * `#12161c`, the muted grey passes at 6.4:1 and the body grey at 10.4:1.
+ */
+@theme {
+  --color-panel: #12161c;
+  --color-panel-inset: #171c24;
+  --color-panel-line: #262d38;
+  --color-panel-text: #c7cdd6;
+  --color-panel-muted: #9aa4b2;
+}
+
+/*
+ * The application receives these two from `next/font`; here they name the
+ * families the layout loads itself.
+ */
+:root {
+  --font-instrument-sans: 'Instrument Sans';
+  --font-plex-mono: 'IBM Plex Mono';
+}

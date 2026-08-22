@@ -1,0 +1,237 @@
+---
+import { EXAMPLE_SURVEY, FREE_SURVEY } from '../app.ts'
+import Page from '../layouts/Page.astro'
+
+// Sourced figures, as the maquette states them. A number without its source has
+// no place on a page that sells the sincerity of a constat.
+const STATS = [
+  {
+    figure: '50 000 €',
+    label: 'Sanction maximale par service non conforme',
+    source: 'European Accessibility Act',
+  },
+  {
+    figure: '0,45 %',
+    label: '18 sites totalement accessibles sur 3 993 audités',
+    source: 'Fédération des Aveugles de France, 2024',
+  },
+  {
+    figure: '< 50 %',
+    label: 'des critères respectés par les sites e-commerce français',
+    source: 'Févad, via EcommerceMag',
+  },
+  {
+    figure: '2 000-5 000 €',
+    label: "Coût d'un audit manuel, obsolète dès la mise en production suivante",
+    source: 'Fourchette DINUM',
+  },
+]
+
+// What the product does today, and nothing more: the maquette also announces
+// periodic surveillance and generated documents, which the v1 does not do. A
+// product sold on the sincerity of its constat does not promise what it does
+// not render.
+const FEATURES = [
+  {
+    tag: 'RELEVÉ',
+    title: 'Vos 20 pages principales, parcourues',
+    body: "Celles que déclare votre sitemap.xml, sinon celles atteignables depuis votre page d'accueil, jusqu'à trois niveaux de liens. Votre robots.txt est respecté, et un relevé bloqué le dit au lieu de deviner.",
+  },
+  {
+    tag: 'RÉFÉRENTIEL',
+    title: 'Chaque constat rattaché à un critère RGAA numéroté',
+    body: "Une non-conformité nomme son critère, la règle axe qui l'a produite, le nombre d'occurrences et les pages concernées. Elle se retrouve dans le référentiel officiel, et se reproduit dans votre navigateur.",
+  },
+  {
+    tag: 'GRAVITÉ',
+    title: "Critique, majeure, mineure — selon l'impact d'usage",
+    body: "Le classement suit ce qui empêche réellement de se servir du site, jamais la difficulté de la correction. Le rapport se filtre sur les seules critiques quand c'est le risque qui presse.",
+  },
+  {
+    tag: 'INTÉGRATION CONTINUE',
+    title: 'Le même relevé à chaque déploiement',
+    body: "Une Action GitHub de quelques lignes rejoue le relevé dans votre CI et échoue le build au-delà du seuil de gravité que vous choisissez. Le seuil est absolu : un site déjà fautif ne passe pas au motif qu'il ne s'est pas dégradé.",
+  },
+]
+
+// The official positions on overlays, quoted and dated.
+const QUOTES = [
+  {
+    text: '« Ces outils ne permettent en aucun cas de rendre un site accessible ni de respecter la législation française en vigueur. »',
+    source: 'DINUM · 18 déc. 2023, réaffirmé le 3 avril 2025',
+  },
+  {
+    text: '« Overlays, or any other tools which do not ensure the website itself meets the detailed criteria of the standard, are not an appropriate solution. »',
+    source: 'Commission européenne · 21 février 2025',
+  },
+  {
+    text: "1 000 000 $ d'amende infligés à accessiBe pour des allégations de conformité jugées « false, misleading, or unsubstantiated ».",
+    source: 'FTC · ordonnance finale, avril 2025',
+  },
+]
+
+// The deadlines that apply to the visitor, in the order they reach them.
+const DEADLINES = [
+  {
+    date: '28 juin 2025',
+    text: "L'European Accessibility Act s'applique aux services en ligne grand public, dont le commerce électronique. L'obligation court depuis cette date, sans période de tolérance pour les services mis en ligne après elle.",
+  },
+  {
+    date: 'Janvier 2026',
+    text: 'Premiers contrôles DGCCRF, engagés sans préavis, avec une rubrique dédiée sur SignalConso : un signalement de client suffit à les déclencher.',
+  },
+  {
+    date: 'En permanence',
+    text: "Une déclaration d'accessibilité sincère et un schéma pluriannuel publiés. Leur absence est sanctionnée pour elle-même, indépendamment de l'état réel du site.",
+  },
+]
+---
+
+<Page
+  title="Attestable — le relevé RGAA de votre site, à chaque déploiement"
+  description="Le relevé automatisé des non-conformités RGAA de votre site, rattachées aux critères numérotés du référentiel. Analyse gratuite, sans compte."
+>
+  <section class="mx-auto max-w-5xl px-6 pt-16 pb-14">
+    <div class="max-w-3xl">
+      <p
+        class="inline-flex items-center gap-2.5 rounded-full border border-line px-3 py-1.5 text-xs text-text-secondary"
+      >
+        <span aria-hidden="true" class="size-1.5 rounded-full bg-critical"></span>
+        Premiers contrôles DGCCRF annoncés pour janvier 2026
+      </p>
+      <h1
+        class="mt-6 text-[38px] leading-[1.06] font-semibold tracking-[-0.038em] text-pretty sm:text-[52px]"
+      >
+        Où en est votre site, maintenant, et pouvez-vous le montrer ?
+      </h1>
+      <p class="mt-5 max-w-2xl text-[17px] leading-relaxed text-text-secondary text-pretty">
+        Attestable relève les non-conformités de votre site, les rattache aux
+        critères numérotés du RGAA, et rejoue le même relevé à chaque
+        déploiement depuis votre intégration continue. Un audit vous dit où vous
+        en étiez ; un relevé vous dit où vous en êtes. Nous ne modifions pas
+        votre site, et nous ne concluons pas à sa conformité.
+      </p>
+      <div class="mt-8 flex flex-wrap items-center gap-3">
+        <a
+          href={FREE_SURVEY}
+          class="rounded-lg bg-brand px-5 py-3 text-sm font-medium text-white hover:bg-brand-strong"
+          >Analyser mon site gratuitement</a
+        >
+        <a
+          href={EXAMPLE_SURVEY}
+          class="rounded-lg border border-line-strong px-5 py-3 text-sm text-text-secondary hover:bg-surface-inset"
+          >Voir un rapport d’exemple</a
+        >
+        <span class="text-[12.5px] text-text-tertiary"
+          >Sans compte · résultat à l’écran en quelques minutes</span
+        >
+      </div>
+    </div>
+  </section>
+
+  <section aria-label="Chiffres du sujet" class="border-y border-line bg-surface">
+    <div class="mx-auto grid max-w-5xl gap-8 px-6 py-10 sm:grid-cols-2 lg:grid-cols-4">
+      {
+        STATS.map((stat) => (
+          <div>
+            <p class="text-[34px] leading-tight font-semibold tracking-[-0.035em] text-balance">
+              {stat.figure}
+            </p>
+            <p class="mt-2.5 text-[13px] leading-relaxed text-text-secondary text-pretty">
+              {stat.label}
+            </p>
+            <p class="mt-2 font-mono text-[10.5px] text-text-tertiary">{stat.source}</p>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <section id="fonctionnement" class="mx-auto max-w-5xl scroll-mt-20 px-6 pt-16">
+    <h2 class="text-[32px] font-semibold tracking-[-0.03em]">
+      Quatre fonctions, un seul objectif
+    </h2>
+    <p class="mt-2.5 max-w-xl text-[15.5px] leading-relaxed text-text-secondary">
+      Savoir où vous en êtes, à tout moment, et pouvoir le montrer.
+    </p>
+    <div class="mt-9 grid gap-3.5 md:grid-cols-2">
+      {
+        FEATURES.map((feature) => (
+          <div class="rounded-xl border border-line px-7 py-6">
+            <p class="font-mono text-[10.5px] tracking-widest text-brand">{feature.tag}</p>
+            <h3 class="mt-3 text-[19px] font-semibold tracking-[-0.02em] text-pretty">
+              {feature.title}
+            </h3>
+            <p class="mt-2.5 text-sm leading-relaxed text-text-secondary text-pretty">
+              {feature.body}
+            </p>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <section id="obligations" class="mx-auto max-w-5xl scroll-mt-20 px-6 pt-16">
+    <h2 class="text-[32px] font-semibold tracking-[-0.03em]">
+      Ce que la loi exige de vous, et depuis quand
+    </h2>
+    <p class="mt-2.5 max-w-2xl text-[15.5px] leading-relaxed text-text-secondary">
+      Si vous exploitez un service en ligne grand public en France, l’obligation
+      s’applique déjà. Les sanctions vont jusqu’à 50 000 € par service non
+      conforme, et 25 000 € pour l’absence de déclaration d’accessibilité.
+    </p>
+    <ol class="mt-8 flex flex-col">
+      {
+        DEADLINES.map((deadline) => (
+          <li class="flex flex-col gap-1 border-t border-line py-4 sm:flex-row sm:gap-8">
+            <span class="font-mono text-[12px] text-text-secondary sm:w-36 sm:shrink-0">
+              {deadline.date}
+            </span>
+            <span class="text-[13.5px] leading-relaxed text-text-secondary text-pretty">
+              {deadline.text}
+            </span>
+          </li>
+        ))
+      }
+    </ol>
+    <p class="mt-6 text-[13.5px]">
+      <a href="/obligations" class="text-brand underline decoration-1 underline-offset-2"
+        >Le détail des obligations, des textes et des sanctions</a
+      >
+    </p>
+  </section>
+
+  <section id="surcouches" class="mx-auto max-w-5xl scroll-mt-20 px-6 py-16">
+    {/* The colours of this panel are the maquette's own, and are absent from
+        `design/TOKENS.md`: they exist on this screen and nowhere else. */}
+    <div class="rounded-2xl bg-panel px-8 py-12 sm:px-14">
+      <p class="font-mono text-[10.5px] tracking-widest text-panel-muted">POSITIONNEMENT</p>
+      <h2
+        class="mt-4 max-w-3xl text-[32px] leading-[1.18] font-semibold tracking-[-0.03em] text-white text-pretty"
+      >
+        Les widgets de surcouche ne rendent pas un site conforme.
+      </h2>
+      <p class="mt-4 max-w-2xl text-[15.5px] leading-relaxed text-panel-text text-pretty">
+        Nous ne vendons pas d’overlay et nous ne touchons pas à vos pages. Une
+        surcouche superpose des correctifs au rendu du site sans corriger son
+        code : les critères du référentiel restent violés, et c’est sur eux que
+        porte le contrôle. Nous mesurons l’état réel de votre site et documentons
+        ce qui reste à corriger.
+      </p>
+      <div class="mt-9 grid gap-3.5 lg:grid-cols-3">
+        {
+          QUOTES.map((quote) => (
+            <blockquote class="rounded-xl border border-panel-line bg-panel-inset px-6 py-5">
+              <p class="text-[13.5px] leading-relaxed text-panel-text text-pretty">
+                {quote.text}
+              </p>
+              <footer class="mt-3.5 font-mono text-[10.5px] text-panel-muted">
+                {quote.source}
+              </footer>
+            </blockquote>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</Page>
