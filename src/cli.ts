@@ -32,18 +32,23 @@ try {
 }
 
 function render(result: Survey): string {
-  const lines = [`Relevé de ${result.startUrl}`, '']
+  const pages = sentence(result.pages.length, 'page relevée', 'pages relevées')
+  const lines = [`Relevé de ${result.startUrl}`, pages, '']
 
   if (result.nonConformities.length === 0) {
     lines.push('Aucune non-conformité constatée sur les critères examinés.')
   } else {
     for (const n of result.nonConformities) {
-      const times = n.occurrences > 1 ? ` (${n.occurrences} occurrences)` : ''
+      const pageCount = n.pages.length > 1 ? ` sur ${n.pages.length} pages` : ''
+      const times = n.occurrences > 1 ? ` (${n.occurrences} occurrences${pageCount})` : ''
       const severity = SEVERITY_LABELS[n.severity]
       lines.push(`  ${severity.padEnd(8)} ${n.criterion.padEnd(5)} ${n.label}${times}`)
       lines.push(`  ${' '.repeat(8)} ${' '.repeat(5)} règle axe : ${n.axeRule}`)
     }
-    lines.push('', `${result.nonConformities.length} non-conformités constatées.`)
+    lines.push(
+      '',
+      sentence(result.nonConformities.length, 'non-conformité constatée', 'non-conformités constatées'),
+    )
   }
 
   // ADR-0002: a survey never concludes that a site is conformant.
@@ -53,4 +58,8 @@ function render(result: Survey): string {
     'RGAA peut conclure à la conformité.',
   )
   return lines.join('\n')
+}
+
+function sentence(count: number, one: string, many: string): string {
+  return `${count} ${count > 1 ? many : one}.`
 }

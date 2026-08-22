@@ -7,11 +7,12 @@ const run = promisify(execFile)
 const cli = new URL('../src/cli.ts', import.meta.url).pathname
 
 let fixture: Awaited<ReturnType<typeof serveFixture>>
+let sitemapSite: Awaited<ReturnType<typeof serveFixture>>
 
 beforeAll(async () => {
-  fixture = await serveFixture()
+  ;[fixture, sitemapSite] = await Promise.all([serveFixture(), serveFixture('site-sitemap')])
 })
-afterAll(() => fixture.close())
+afterAll(() => Promise.all([fixture.close(), sitemapSite.close()]))
 
 test('the command lists non-conformities with their severity and axe rule', async () => {
   const { stdout } = await run('node', [cli, 'releve', `${fixture.url}/fautive.html`])
@@ -21,8 +22,15 @@ test('the command lists non-conformities with their severity and axe rule', asyn
   expect(stdout).toContain('4 non-conformités constatées.')
 })
 
+test('the command says how many pages the relevé covered', async () => {
+  const { stdout } = await run('node', [cli, 'releve', sitemapSite.url])
+
+  expect(stdout).toContain('3 pages relevées.')
+  expect(stdout).toContain('Aucune non-conformité constatée')
+})
+
 test('`scan`, the word from the ticket, stays accepted', async () => {
-  const { stdout } = await run('node', [cli, 'scan', `${fixture.url}/temoin.html`])
+  const { stdout } = await run('node', [cli, 'scan', `${sitemapSite.url}/liee.html`])
 
   expect(stdout).toContain('Aucune non-conformité constatée')
 })

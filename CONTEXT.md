@@ -78,7 +78,9 @@ identifiant, celui-ci :
 | Portefeuille | `Portfolio` |
 
 Les intitulés des critères, la sortie de la CLI et les verbes de commande
-restent en français : ils sont lus par l'utilisateur, pas par le compilateur.
+restent en français : ils sont lus par l'utilisateur, pas par le compilateur. Le
+site de fixtures relève du même principe : il imite un site français, et ses
+pages portent donc des noms français.
 
 ## Acteurs
 
