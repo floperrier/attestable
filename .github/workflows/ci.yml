@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verification:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          # pnpm n'existe qu'après corepack, et le cache de setup-node l'invoque avant.
+          package-manager-cache: false
+
+      - name: Installer les dépendances
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile
+
+      # Le moteur relève avec Playwright, et la vitrine se vérifie elle-même
+      # avec les mêmes règles axe : les deux ont besoin du navigateur. Un paquet
+      # à la fois, parce que `--with-deps` appelle apt et que deux apt
+      # concurrents se disputent son verrou.
+      - name: Installer Chromium
+        run: pnpm --workspace-concurrency=1 --filter @attestable/moteur --filter @attestable/vitrine exec playwright install --with-deps chromium
+
+      - name: Types
+        run: pnpm -r typecheck
+
+      - name: Tests
+        run: pnpm -r test

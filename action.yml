@@ -19,9 +19,11 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: actions/setup-node@v4
+    - uses: actions/setup-node@v5
       with:
         node-version: 22
+        # pnpm n'existe qu'après corepack, et le cache de setup-node l'invoque avant.
+        package-manager-cache: false
 
     - name: Installer le relevé
       shell: bash
