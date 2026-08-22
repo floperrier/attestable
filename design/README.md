@@ -2,7 +2,7 @@
 
 | Fichier | Contenu |
 |---|---|
-| `A11yWatch FR.dc.html` | Maquette haute fidélité, 12 écrans. Ouvrir dans un navigateur. |
+| `Attestable.dc.html` | Maquette haute fidélité, 12 écrans. Ouvrir dans un navigateur. |
 | `Spécifications de maquette.dc.html` | Périmètres de démo, écrans, états, réglages, sources citées. |
 | `TOKENS.md` | Couleurs et typographie extraites, prêtes à consommer. |
 | `support.js`, `doc-page.js` | Runtime du canvas Claude Design. Aucune valeur pour l'implémentation. |

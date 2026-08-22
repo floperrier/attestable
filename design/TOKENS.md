@@ -1,6 +1,6 @@
 # Tokens de la maquette
 
-Extraits de `A11yWatch FR.dc.html`. **Source de vérité pour toute UI** — ne pas
+Extraits de `Attestable.dc.html`. **Source de vérité pour toute UI** — ne pas
 re-deviner une couleur à partir d'une capture d'écran, la prendre ici.
 
 ## Typographie

@@ -208,12 +208,12 @@ afficher.
 
 ## Further Notes
 
-**Le nom du produit n'est pas arrêté.** `A11yWatch` est le nom d'un produit
-concurrent existant et de son org GitHub, ce qui interdit notamment de publier
-l'Action sous ce namespace. `attestable.fr` est libre et candidat, sans
-antériorité INPI visible — à vérifier sur `data.inpi.fr` avant dépôt. Le nom
-apparaît dans les en-têtes des maquettes, l'expéditeur des alertes et le pied de
-page des documents : à trancher avant la première ligne de code d'interface.
+**Le nom du produit est Attestable**, `attestable.fr`. Il dit ce que le produit
+fait — rendre attestable — sans attester lui-même, ce qui est exactement la
+ligne de l'ADR-0002. Le nom précédent, `A11yWatch`, était celui d'un produit
+concurrent existant et de son org GitHub, ce qui interdisait notamment de
+publier l'Action sous ce namespace. Aucune antériorité INPI n'est visible, à
+confirmer sur `data.inpi.fr` avant tout dépôt de marque.
 
 **Les maquettes sont dans `design/`** et font foi pour l'apparence. Elles
 décrivent douze écrans dont la v1 n'en réalise que trois — l'analyse gratuite,

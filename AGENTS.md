@@ -1,4 +1,4 @@
-# A11yWatch
+# Attestable
 
 Surveillance de la conformité RGAA de sites web français. Lire `CONTEXT.md`
 avant toute exploration du code : le vocabulaire de ce projet est contraint par
