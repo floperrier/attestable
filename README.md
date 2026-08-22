@@ -104,6 +104,30 @@ le build passer, en disant que le seuil n'a pas été vérifié.
 Le dépôt doit être public pour que `uses:` résolve, et une version publiée
 remplacera `@main` par une étiquette.
 
+## Le provisionnement
+
+Les services que le produit consomme s'installent une fois, et plusieurs de ces
+étapes ne peuvent être faites que par un humain devant un navigateur : acheter le
+domaine, vérifier un domaine d'envoi, lier une facturation.
+
+```bash
+./scripts/setup.sh
+```
+
+Le script ouvre chaque page au bon endroit, dit quoi y faire, et écrit ce qu'il
+récolte dans `packages/app/.env` — c'est le fichier que Next lit, et dont le
+worker lancé depuis l'application hérite. Il est relançable : chaque valeur déjà
+présente est proposée par défaut, et rien n'est créé deux fois.
+
+| Variable         | Lue par                               |
+| ---------------- | ------------------------------------- |
+| `DATABASE_URL`   | l'application et le worker            |
+| `RESEND_API_KEY` | l'annonce du relevé par email         |
+| `APP_URL`        | le lien vers le rapport, dans l'email |
+
+Sans `RESEND_API_KEY` ni `APP_URL`, le relevé est produit et enregistré : il
+n'est simplement pas annoncé.
+
 ## Le dépôt
 
 | Paquet             | Rôle                                             |

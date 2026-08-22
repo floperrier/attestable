@@ -10,7 +10,7 @@
     "./*.ts": "./src/*.ts"
   },
   "scripts": {
-    "worker": "node src/job.ts",
+    "worker": "node --env-file-if-exists=../app/.env src/job.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
