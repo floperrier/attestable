@@ -26,13 +26,25 @@ if (command === undefined || !COMMANDS.includes(command) || url === undefined) {
 }
 
 try {
-  console.log(render(await survey(url)))
+  const result = await survey(url)
+  console.log(render(result))
+  // The block is rendered as the state of the relevé and not as a generic
+  // error, but no relevé was produced: a build must not read it as a pass.
+  if (result.blockedByRobots) process.exit(EXECUTION_ERROR)
 } catch (error) {
   console.error(`Relevé impossible : ${error instanceof Error ? error.message : error}`)
   process.exit(EXECUTION_ERROR)
 }
 
 function render(result: Survey): string {
+  if (result.blockedByRobots) {
+    return [
+      `Relevé de ${result.startUrl}`,
+      "Relevé bloqué par robots.txt : le site interdit le crawl de cette URL. Aucune",
+      "page n'a été relevée, et il n'y a donc pas de score.",
+    ].join('\n')
+  }
+
   const pages = sentence(result.pages.length, 'page relevée', 'pages relevées')
   const conformityScore = score(result)
   const lines = [

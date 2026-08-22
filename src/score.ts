@@ -14,7 +14,7 @@ export type Score = {
   referentialCriteria: number
   /** The share of the référentiel a survey does not examine, out of 100. */
   unexaminedShare: number
-  /** False for a partial relevé, whose score does not cover its périmètre. */
+  /** False for a relevé whose score does not cover its périmètre: partial, or blocked. */
   representative: boolean
 }
 
@@ -37,7 +37,9 @@ export function score(survey: Survey): Score {
     examinedCriteria: EXAMINED_CRITERIA.length,
     referentialCriteria: REFERENTIAL_CRITERIA,
     unexaminedShare: UNEXAMINED_SHARE,
-    representative: !survey.partial,
+    // A relevé blocked by `robots.txt` violates nothing because it looked at
+    // nothing: its full score says even less than a partial one's.
+    representative: !survey.partial && !survey.blockedByRobots,
   }
 }
 

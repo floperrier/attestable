@@ -12,6 +12,7 @@ function surveyOf(criteria: string[], pages = ['https://exemple.fr/'], partial =
     timestamp: '2026-01-01T00:00:00.000Z',
     pages,
     partial,
+    blockedByRobots: false,
     // Chaque non-conformité n'est constatée que sur la première page : une seule
     // page fautive suffit à faire échouer le critère.
     nonConformities: criteria.map(
@@ -56,6 +57,15 @@ test('the share of the référentiel left unexamined sits next to the score', ()
 test('a partial relevé scores, but says the score is not representative', () => {
   expect(score(surveyOf(['1.1'], ['https://exemple.fr/'], true))).toMatchObject({
     value: 93,
+    representative: false,
+  })
+})
+
+test('a relevé blocked by robots.txt scores nothing representative', () => {
+  // Il ne viole rien parce qu'il n'a rien regardé : ce 100 dit encore moins que
+  // celui d'un relevé partiel.
+  expect(score({ ...surveyOf([]), pages: [], blockedByRobots: true })).toMatchObject({
+    value: 100,
     representative: false,
   })
 })

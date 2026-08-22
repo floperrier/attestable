@@ -43,6 +43,10 @@ _Avoid_: note, indice, pourcentage, taux
 Un relevé dont le périmètre n'a pas pu être chargé en entier. Il porte un score, explicitement signalé comme non représentatif.
 _Avoid_: relevé incomplet, relevé échoué
 
+**Relevé bloqué** :
+Un relevé qu'un `robots.txt` interdit dès son URL de départ : rien n'a été crawlé, et l'état le dit. Un site interdit n'est pas un site injoignable.
+_Avoid_: relevé échoué, relevé en erreur
+
 **Part non examinée** :
 La part du référentiel qu'un relevé ne regarde pas, affichée à côté du score pour qu'un score plein ne se lise pas comme une conformité.
 _Avoid_: couverture, taux de couverture
@@ -80,6 +84,7 @@ identifiant, celui-ci :
 | Site | `Site` |
 | Score de conformité | `score`, `Score` |
 | Relevé partiel | champ `partial`, `representative` |
+| Relevé bloqué | champ `blockedByRobots` |
 | Part non examinée | `unexaminedShare` |
 | Déclaration d'accessibilité | `AccessibilityStatement` |
 | Schéma pluriannuel | `MultiYearPlan` |

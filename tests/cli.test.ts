@@ -9,15 +9,19 @@ const cli = new URL('../src/cli.ts', import.meta.url).pathname
 let fixture: Awaited<ReturnType<typeof serveFixture>>
 let sitemapSite: Awaited<ReturnType<typeof serveFixture>>
 let cleanSite: Awaited<ReturnType<typeof serveFixture>>
+let forbiddenSite: Awaited<ReturnType<typeof serveFixture>>
 
 beforeAll(async () => {
-  ;[fixture, sitemapSite, cleanSite] = await Promise.all([
+  ;[fixture, sitemapSite, cleanSite, forbiddenSite] = await Promise.all([
     serveFixture(),
     serveFixture('site-sitemap'),
     serveFixture('site-large'),
+    serveFixture('site-interdit'),
   ])
 })
-afterAll(() => Promise.all([fixture.close(), sitemapSite.close(), cleanSite.close()]))
+afterAll(() =>
+  Promise.all([fixture.close(), sitemapSite.close(), cleanSite.close(), forbiddenSite.close()]),
+)
 
 test('the command lists non-conformities with their severity and axe rule', async () => {
   const { stdout } = await run('node', [cli, 'releve', `${fixture.url}/fautive.html`])
@@ -62,6 +66,13 @@ test('`scan`, the word from the ticket, stays accepted', async () => {
   const { stdout } = await run('node', [cli, 'scan', `${sitemapSite.url}/liee.html`])
 
   expect(stdout).toContain('Aucune non-conformité constatée')
+})
+
+test('a relevé blocked by robots.txt is rendered as such, and not as a site in error', async () => {
+  await expect(run('node', [cli, 'releve', forbiddenSite.url])).rejects.toMatchObject({
+    code: 2,
+    stdout: expect.stringContaining('Relevé bloqué par robots.txt'),
+  })
 })
 
 test('invalid usage exits with the execution-error code', async () => {

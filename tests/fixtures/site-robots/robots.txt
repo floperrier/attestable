@@ -1,0 +1,9 @@
+# Une branche interdite, dont une page est réautorisée, et un groupe qui ne
+# nous concerne pas.
+User-agent: Bingbot
+Disallow: /
+
+User-agent: *
+Disallow: /prive/
+Allow: /prive/public.html
+Disallow: /*/interdite.html

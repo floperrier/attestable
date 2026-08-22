@@ -1,4 +1,5 @@
 import type { BrowserContext, Page } from 'playwright'
+import { refusePrivateAddresses, type Robots } from './boundary.ts'
 
 /** The pages a site opens to a crawl: from where, how deep, and never more than. */
 export type Scope = { maxPages: number; maxDepth: number }
@@ -14,7 +15,8 @@ const NOT_A_PAGE =
 /**
  * Yields the pages of the périmètre, loaded, one at a time: those the sitemap
  * declares when the site publishes one, otherwise a breadth-first traversal from
- * the start URL. Unreachable pages are skipped rather than failing the crawl.
+ * the start URL. Unreachable pages are skipped rather than failing the crawl,
+ * but a redirection towards a private address interrupts it.
  *
  * The same `Page` is reused throughout, so a consumer must be done with it
  * before asking for the next one. `onUnreachable` is called for each page of the
@@ -24,9 +26,11 @@ export async function* crawl(
   context: BrowserContext,
   startUrl: string,
   scope: Scope,
+  robots: Robots,
   onUnreachable: () => void,
 ): AsyncGenerator<Page> {
   const origin = new URL(startUrl).origin
+  const refused = await refusePrivateAddresses(context)
   const declared = await sitemapPages(context, origin)
   const seeds = declared.length > 0 ? declared : [inScope(startUrl, origin) ?? startUrl]
   const queue: [url: string, depth: number][] = seeds.map((url) => [url, 0])
@@ -37,7 +41,15 @@ export async function* crawl(
 
   while (queue.length > 0 && surveyed.size < scope.maxPages) {
     const [url, depth] = queue.shift()!
+    // A page the site forbids leaves the périmètre smaller; it is not a page
+    // that could not be loaded, and it spends none of the cap.
+    if (!robots.allows(url)) continue
+
     const response = await page.goto(url, { waitUntil: 'load' }).catch(() => null)
+    const refusedUrl = refused()
+    if (refusedUrl !== undefined) {
+      throw new Error(`redirection vers une adresse non publique, crawl interrompu : ${refusedUrl}`)
+    }
     if (response === null || !response.ok()) {
       onUnreachable()
       continue
