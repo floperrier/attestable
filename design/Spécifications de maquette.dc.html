@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  html, body { margin:0; padding:0; }
+  a { color:#2F5BD0; text-decoration:none; }
+  a:hover { color:#22459C; text-decoration:underline; }
+  doc-page:not(:defined) { visibility:hidden; }
+</style>
+<script src="./doc-page.js"></script>
+</helmet>
+<doc-page margin="0.85in">
+  <div style="font-family:'Instrument Sans',Helvetica,Arial,sans-serif; color:#16191D; -webkit-font-smoothing:antialiased">
+
+    <div style="display:flex; align-items:baseline; justify-content:space-between; gap:24px; padding-bottom:11px; border-bottom:2px solid #16191D">
+      <div style="font-size:13px; font-weight:600; letter-spacing:-0.01em">A11yWatch FR</div>
+      <div style="font-family:'IBM Plex Mono',monospace; font-size:9.5px; letter-spacing:0.08em; text-transform:uppercase; color:#7B8492">Spécifications de maquette · v2 · août 2026</div>
+    </div>
+
+    <h1 style="margin:26px 0 10px; font-size:29px; font-weight:600; letter-spacing:-0.03em; line-height:1.15">Données, écrans et états de la maquette</h1>
+    <p style="margin:0 0 26px; font-size:14px; line-height:1.6; color:#3A4250; max-width:34em">Ce document décrit le contenu de la maquette haute fidélité <em>A11yWatch FR.dc.html</em> : les trois périmètres de démonstration, les écrans, les règles d'affichage des états et les jeux de données utilisés. Il sert de référence pour l'implémentation et pour toute reprise de la maquette.</p>
+
+    <h2 style="margin:0 0 12px; font-size:16px; font-weight:600; letter-spacing:-0.015em">1. Périmètres de démonstration</h2>
+    <p style="margin:0 0 14px; font-size:13px; line-height:1.6; color:#3A4250">Le réglage <span style="font-family:'IBM Plex Mono',monospace; font-size:12px">demoScope</span> commute l'ensemble du jeu de données. Trois valeurs :</p>
+    <table style="width:100%; border-collapse:collapse; font-size:12.5px; margin-bottom:24px">
+      <thead>
+        <tr style="background:#F4F6F8">
+          <th style="text-align:left; padding:9px 11px; border:1px solid #E4E7EB; font-family:'IBM Plex Mono',monospace; font-size:9.5px; letter-spacing:0.07em; text-transform:uppercase; color:#5A6472">Périmètre</th>
+          <th style="text-align:left; padding:9px 11px; border:1px solid #E4E7EB; font-family:'IBM Plex Mono',monospace; font-size:9.5px; letter-spacing:0.07em; text-transform:uppercase; color:#5A6472">Sites</th>
+          <th style="text-align:left; padding:9px 11px; border:1px solid #E4E7EB; font-family:'IBM Plex Mono',monospace; font-size:9.5px; letter-spacing:0.07em; text-transform:uppercase; color:#5A6472">Navigation</th>
+          <th style="text-align:left; padding:9px 11px; border:1px solid #E4E7EB; font-family:'IBM Plex Mono',monospace; font-size:9.5px; letter-spacing:0.07em; text-transform:uppercase; color:#5A6472">Repères chiffrés</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="padding:10px 11px; border:1px solid #E4E7EB; vertical-align:top"><strong style="font-weight:600">Agence</strong><div style="color:#7B8492; margin-top:3px">Camille Lorrain · 5 clients</div></td>
+          <td style="padding:10px 11px; border:1px solid #E4E7EB; vertical-align:top">5 sites clients, un domaine par client</td>
+          <td style="padding:10px 11px; border:1px solid #E4E7EB; vertical-align:top">Complète, portefeuille clients inclus</td>
+          <td style="padding:10px 11px; border:1px solid #E4E7EB; vertical-align:top">68 / 100 · 27 critiques · 527 pages</td>
+        </tr>
+        <tr>
+          <td style="padding:10px 11px; border:1px solid #E4E7EB; vertical-align:top"><strong style="font-weight:600">PME — multi-site</strong><div style="color:#7B8492; margin-top:3px">Atelier du Cuir · 3 domaines</div></td>
+          <td style="padding:10px 11px; border:1px solid #E4E7EB; vertical-align:top">Boutique principale, boutique pro, espace SAV</td>
+          <td style="padding:10px 11px; border:1px solid #E4E7EB; vertical-align:top">Sans portefeuille clients</td>
+          <td style="padding:10px 11px; border:1px solid #E4E7EB; vertical-align:top">64 / 100 · 12 critiques · 263 pages sur 1 000</td>
+        </tr>
+        <tr>
+          <td style="padding:10px 11px; border:1px solid #E4E7EB; vertical-align:top"><strong style="font-weight:600">PME — un site</strong><div style="color:#7B8492; margin-top:3px">Atelier du Cuir</div></td>
+          <td style="padding:10px 11px; border:1px solid #E4E7EB; vertical-align:top">atelierducuir.com uniquement</td>
+          <td style="padding:10px 11px; border:1px solid #E4E7EB; vertical-align:top">Allégée : « Mon site » remplace « Vue d'ensemble », l'état des crawls disparaît de la barre latérale</td>
+          <td style="padding:10px 11px; border:1px solid #E4E7EB; vertical-align:top">58 / 100 · 9 critiques · 128 pages sur 1 000</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2 style="margin:0 0 12px; font-size:16px; font-weight:600; letter-spacing:-0.015em">2. Écrans</h2>
+    <p style="margin:0 0 14px; font-size:13px; line-height:1.6; color:#3A4250">Douze écrans, tous atteignables depuis la barre latérale ou par les actions internes.</p>
+    <ul style="margin:0 0 24px; padding-left:19px; font-size:13px; line-height:1.75; color:#3A4250">
+      <li><strong style="font-weight:600">Vue d'ensemble</strong> — KPI, tableau des sites surveillés, obligations légales, activité récente. Porte les quatre états décrits en section 3.</li>
+      <li><strong style="font-weight:600">Non-conformités</strong> — fiche site, score circulaire, répartition par gravité, liste filtrable (Toutes / Critiques uniquement / Corrigées ce mois).</li>
+      <li><strong style="font-weight:600">Déploiements</strong> — builds CI/CD, blocage sur régression critique, delta de conformité par build.</li>
+      <li><strong style="font-weight:600">Documents</strong> — déclaration d'accessibilité, schéma pluriannuel, rapport mensuel, avec états brouillon / à rédiger / publié.</li>
+      <li><strong style="font-weight:600">Alertes</strong> — flux chronologique renvoyant vers l'email, les crawls ou les documents.</li>
+      <li><strong style="font-weight:600">Ajouter un site</strong> — périmètre du crawl, fréquence, intégration CI/CD en trois étapes.</li>
+      <li><strong style="font-weight:600">Portefeuille clients</strong> — agence uniquement : score, échéances contractuelles, état de suivi par client.</li>
+      <li><strong style="font-weight:600">Rapport PDF</strong> — aperçu du rapport mensuel, KPI et tableau des non-conformités.</li>
+      <li><strong style="font-weight:600">Email d'alerte</strong> — rendu de la notification de régression envoyée au client et à l'agence.</li>
+      <li><strong style="font-weight:600">État des crawls</strong> — en cours, partiel, bloqué par robots.txt, authentification requise, quota dépassé.</li>
+      <li><strong style="font-weight:600">Premier crawl en direct</strong> — progression et journal des pages analysées.</li>
+      <li><strong style="font-weight:600">Site vitrine</strong> — positionnement, obligations légales, position officielle sur les overlays, tarifs.</li>
+    </ul>
+
+    <h2 style="margin:0 0 12px; font-size:16px; font-weight:600; letter-spacing:-0.015em">3. États de la vue d'ensemble</h2>
+    <p style="margin:0 0 14px; font-size:13px; line-height:1.6; color:#3A4250">Le réglage <span style="font-family:'IBM Plex Mono',monospace; font-size:12px">dataState</span> couvre les quatre situations à implémenter.</p>
+    <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:24px">
+      <div style="border:1px solid #E4E7EB; border-left:3px solid #2F5BD0; border-radius:9px; padding:13px 15px; break-inside:avoid">
+        <div style="font-size:13px; font-weight:600">Données — état nominal</div>
+        <div style="font-size:12.5px; line-height:1.55; color:#667080; margin-top:4px">KPI et tableau renseignés, sous-titre indiquant l'heure du dernier passage complet.</div>
+      </div>
+      <div style="border:1px solid #E4E7EB; border-left:3px solid #9AA3B0; border-radius:9px; padding:13px 15px; break-inside:avoid">
+        <div style="font-size:13px; font-weight:600">Chargement</div>
+        <div style="font-size:12.5px; line-height:1.55; color:#667080; margin-top:4px">Squelettes aux dimensions des cartes KPI et des lignes du tableau, sans indicateur de progression. Les badges de la barre latérale sont masqués tant que les compteurs ne sont pas connus.</div>
+      </div>
+      <div style="border:1px solid #E4E7EB; border-left:3px solid #C08A14; border-radius:9px; padding:13px 15px; break-inside:avoid">
+        <div style="font-size:13px; font-weight:600">Premier crawl — site vierge</div>
+        <div style="font-size:12.5px; line-height:1.55; color:#667080; margin-top:4px">KPI à « — », état vide expliquant la marche à suivre, deux actions : définir le périmètre, voir un crawl en cours. Le compteur « sites sans déclaration » reste renseigné, l'obligation existant avant tout relevé.</div>
+      </div>
+      <div style="border:1px solid #E4E7EB; border-left:3px solid #BE3A2F; border-radius:9px; padding:13px 15px; break-inside:avoid">
+        <div style="font-size:13px; font-weight:600">Échec réseau</div>
+        <div style="font-size:12.5px; line-height:1.55; color:#667080; margin-top:4px">Bandeau d'erreur horodaté avec action « Réessayer ». Les données du dernier crawl réussi restent affichées et le sous-titre le signale. Les alertes de régression sont annoncées comme suspendues.</div>
+      </div>
+    </div>
+
+    <h2 style="margin:0 0 12px; font-size:16px; font-weight:600; letter-spacing:-0.015em">4. État vide de la liste des non-conformités</h2>
+    <p style="margin:0 0 24px; font-size:13px; line-height:1.6; color:#3A4250">Le filtre « Corrigées ce mois » ne renvoie aucun résultat sur le jeu de démonstration. L'écran affiche alors un encadré expliquant qu'une correction n'apparaît qu'après validation par un crawl, et propose de revenir à la liste complète. Le compteur de la barre d'outils suit le filtre actif.</p>
+
+    <h2 style="margin:0 0 12px; font-size:16px; font-weight:600; letter-spacing:-0.015em">5. Réglages exposés</h2>
+    <table style="width:100%; border-collapse:collapse; font-size:12.5px; margin-bottom:24px">
+      <thead>
+        <tr style="background:#F4F6F8">
+          <th style="text-align:left; padding:9px 11px; border:1px solid #E4E7EB; font-family:'IBM Plex Mono',monospace; font-size:9.5px; letter-spacing:0.07em; text-transform:uppercase; color:#5A6472">Réglage</th>
+          <th style="text-align:left; padding:9px 11px; border:1px solid #E4E7EB; font-family:'IBM Plex Mono',monospace; font-size:9.5px; letter-spacing:0.07em; text-transform:uppercase; color:#5A6472">Valeurs</th>
+          <th style="text-align:left; padding:9px 11px; border:1px solid #E4E7EB; font-family:'IBM Plex Mono',monospace; font-size:9.5px; letter-spacing:0.07em; text-transform:uppercase; color:#5A6472">Effet</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="padding:10px 11px; border:1px solid #E4E7EB; font-family:'IBM Plex Mono',monospace; font-size:11.5px; vertical-align:top">demoScope</td>
+          <td style="padding:10px 11px; border:1px solid #E4E7EB; vertical-align:top">Agence · PME — multi-site · PME — un site</td>
+          <td style="padding:10px 11px; border:1px solid #E4E7EB; vertical-align:top">Jeu de sites, KPI, navigation, libellé de compte</td>
+        </tr>
+        <tr>
+          <td style="padding:10px 11px; border:1px solid #E4E7EB; font-family:'IBM Plex Mono',monospace; font-size:11.5px; vertical-align:top">dataState</td>
+          <td style="padding:10px 11px; border:1px solid #E4E7EB; vertical-align:top">Données · Chargement · Premier crawl · Échec réseau</td>
+          <td style="padding:10px 11px; border:1px solid #E4E7EB; vertical-align:top">États de la vue d'ensemble (section 3)</td>
+        </tr>
+        <tr>
+          <td style="padding:10px 11px; border:1px solid #E4E7EB; font-family:'IBM Plex Mono',monospace; font-size:11.5px; vertical-align:top">showAntiOverlayBanner</td>
+          <td style="padding:10px 11px; border:1px solid #E4E7EB; vertical-align:top">oui · non</td>
+          <td style="padding:10px 11px; border:1px solid #E4E7EB; vertical-align:top">Encadré de citation DINUM en bas de la barre latérale</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2 style="margin:0 0 12px; font-size:16px; font-weight:600; letter-spacing:-0.015em">6. Sources citées dans la maquette</h2>
+    <ul style="margin:0; padding-left:19px; font-size:12.5px; line-height:1.7; color:#3A4250">
+      <li>DINUM, position sur les solutions de surdéveloppement d'accessibilité, 18 décembre 2023, réaffirmée le 3 avril 2025.</li>
+      <li>Commission européenne, réponse sur les overlays au titre de la directive, 21 février 2025.</li>
+      <li>FTC, ordonnance finale contre accessiBe, avril 2025 — 1 000 000 $.</li>
+      <li>Fédération des Aveugles de France, campagne d'audit 2024 — 18 sites conformes sur 3 993.</li>
+      <li>Févad, taux de conformité des sites e-commerce français, relayé par EcommerceMag.</li>
+    </ul>
+
+  </div>
+</doc-page>
+</x-dc>
+</body>
+</html>

@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  html, body { margin:0; padding:0; background:#F4F6F8; }
+  * { box-sizing:border-box; }
+  a { color:#2F5BD0; text-decoration:none; }
+  a:hover { color:#22459C; text-decoration:underline; }
+  ::selection { background:#D7E0F7; }
+</style>
+</helmet>
+<sc-if value="{{ isApp }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex; min-height:100vh; width:100%; font-family:'Instrument Sans',Helvetica,Arial,sans-serif; color:#16191D; background:#F4F6F8; -webkit-font-smoothing:antialiased">
+
+  <aside style="width:248px; flex:0 0 248px; background:#12161C; color:#C7CDD6; display:flex; flex-direction:column; padding:22px 0 18px; position:sticky; top:0; height:100vh; overflow-y:auto">
+    <div style="padding:0 20px 22px; display:flex; align-items:center; gap:10px">
+      <div style="width:26px; height:26px; border-radius:7px; background:#2F5BD0; display:flex; align-items:center; justify-content:center; color:#fff; font-size:12px; font-weight:700; letter-spacing:-0.03em">A</div>
+      <div>
+        <div style="font-size:14px; font-weight:600; color:#fff; letter-spacing:-0.01em">A11yWatch<span style="color:#7C8798"> FR</span></div>
+        <div style="font-family:'IBM Plex Mono',monospace; font-size:9.5px; color:#6B7686; letter-spacing:0.06em; text-transform:uppercase; margin-top:2px">RGAA · EN 301 549</div>
+      </div>
+    </div>
+
+    <nav style="display:flex; flex-direction:column; gap:2px; padding:0 12px">
+      <sc-for list="{{ nav }}" as="item" hint-placeholder-count="5">
+        <button onClick="{{ item.go }}" style="{{ item.style }}">
+          <span style="flex:1; text-align:left">{{ item.label }}</span>
+          <sc-if value="{{ item.badge }}" hint-placeholder-val="{{ false }}">
+            <span style="font-family:'IBM Plex Mono',monospace; font-size:10px; padding:1px 6px; border-radius:20px; background:#BE3A2F; color:#fff">{{ item.badge }}</span>
+          </sc-if>
+        </button>
+      </sc-for>
+    </nav>
+
+    <div style="flex:1"></div>
+
+    <sc-if value="{{ showBanner }}" hint-placeholder-val="{{ true }}">
+      <div style="margin:0 12px 14px; padding:13px 14px; border:1px solid #262D38; border-radius:10px; background:#171C24">
+        <div style="font-family:'IBM Plex Mono',monospace; font-size:9.5px; letter-spacing:0.07em; text-transform:uppercase; color:#8A94A3; margin-bottom:7px">Pas un overlay</div>
+        <p style="margin:0; font-size:11.5px; line-height:1.5; color:#9AA4B2; text-wrap:pretty">« Ces outils ne permettent en aucun cas de rendre un site accessible ni de respecter la législation française en vigueur. »</p>
+        <div style="margin-top:7px; font-size:10.5px; color:#6B7686">DINUM, 3 avril 2025</div>
+      </div>
+    </sc-if>
+
+    <button onClick="{{ goLanding }}" style="margin:0 12px 12px; padding:8px 12px; border:0; border-radius:8px; background:transparent; font:inherit; font-size:12px; color:#6B7686; text-align:left; cursor:pointer" style-hover="color:#C7CDD6">Voir le site vitrine ↗</button>
+
+    <div style="padding:12px 20px 0; border-top:1px solid #1F252E; display:flex; align-items:center; gap:9px">
+      <div style="width:26px; height:26px; border-radius:50%; background:#2A313C; display:flex; align-items:center; justify-content:center; font-size:10.5px; font-weight:600; color:#C7CDD6">CL</div>
+      <div style="flex:1; min-width:0">
+        <div style="font-size:12px; color:#E4E7EB; white-space:nowrap; overflow:hidden; text-overflow:ellipsis">Camille Lorrain</div>
+        <div style="font-size:10.5px; color:#6B7686">{{ accountLabel }}</div>
+      </div>
+    </div>
+  </aside>
+
+  <main style="flex:1; min-width:1180px; display:flex; flex-direction:column">
+
+    <!-- ══ Vue d'ensemble ══ -->
+    <sc-if value="{{ isOverview }}" hint-placeholder-val="{{ true }}">
+      <div>
+        <header style="padding:30px 40px 22px; border-bottom:1px solid #E4E7EB; background:#fff">
+          <div style="display:flex; align-items:flex-end; justify-content:space-between; gap:24px; flex-wrap:wrap">
+            <div>
+              <h1 style="margin:0 0 6px; font-size:25px; font-weight:600; letter-spacing:-0.025em">Vue d'ensemble</h1>
+              <p style="margin:0; font-size:13.5px; color:#667080">{{ overviewSub }}</p>
+            </div>
+            <div style="display:flex; gap:9px">
+              <button style="padding:9px 15px; border:1px solid #D5DAE1; border-radius:8px; background:#fff; font:inherit; font-size:13px; font-weight:500; color:#3A4250; cursor:pointer" style-hover="border-color:#A9B2BF; background:#FAFBFC">Exporter le rapport</button>
+              <button onClick="{{ goAddSite }}" style="padding:9px 15px; border:1px solid #2F5BD0; border-radius:8px; background:#2F5BD0; font:inherit; font-size:13px; font-weight:500; color:#fff; cursor:pointer" style-hover="background:#22459C; border-color:#22459C">Ajouter un site</button>
+            </div>
+          </div>
+        </header>
+
+        <div style="padding:26px 40px 46px; display:flex; flex-direction:column; gap:22px">
+
+          <sc-if value="{{ isError }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex; align-items:center; gap:16px; background:#FBEAE8; border:1px solid #F0C9C4; border-radius:11px; padding:14px 18px">
+              <div style="width:8px; height:8px; border-radius:50%; background:#BE3A2F; flex:0 0 8px"></div>
+              <div style="flex:1">
+                <div style="font-size:13.5px; font-weight:500; letter-spacing:-0.01em">Le service de crawl est injoignable depuis 09:12</div>
+                <div style="font-size:12.5px; color:#8A4A43; margin-top:3px; text-wrap:pretty">Les scores affichés proviennent du dernier relevé réussi. Les alertes de régression sont suspendues jusqu'au rétablissement.</div>
+              </div>
+              <button onClick="{{ retry }}" style="padding:8px 14px; border:1px solid #BE3A2F; border-radius:8px; background:#fff; font:inherit; font-size:12.5px; font-weight:500; color:#9E2E24; cursor:pointer; white-space:nowrap" style-hover="background:#FDF4F3">Réessayer</button>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ isLoading }}" hint-placeholder-val="{{ false }}">
+            <div style="display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px">
+              <sc-for list="{{ skeleton }}" as="s" hint-placeholder-count="4">
+                <div style="background:#fff; border:1px solid #E4E7EB; border-radius:12px; padding:17px 18px 16px">
+                  <div style="height:9px; width:52%; border-radius:3px; background:#EDF0F3"></div>
+                  <div style="height:26px; width:38%; border-radius:5px; background:#F1F3F6; margin-top:13px"></div>
+                  <div style="height:9px; width:74%; border-radius:3px; background:#F1F3F6; margin-top:13px"></div>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ notLoading }}" hint-placeholder-val="{{ true }}">
+          <div style="display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px">
+            <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="4">
+              <div style="background:#fff; border:1px solid #E4E7EB; border-radius:12px; padding:17px 18px 16px">
+                <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:0.07em; text-transform:uppercase; color:#7B8492">{{ k.label }}</div>
+                <div style="display:flex; align-items:baseline; gap:8px; margin-top:11px">
+                  <div style="font-size:31px; font-weight:600; letter-spacing:-0.035em; line-height:1">{{ k.value }}</div>
+                  <div style="font-size:12px; font-weight:500; color:{{ k.deltaColor }}">{{ k.delta }}</div>
+                </div>
+                <div style="margin-top:9px; font-size:11.5px; color:#7B8492">{{ k.note }}</div>
+              </div>
+            </sc-for>
+          </div>
+          </sc-if>
+
+          <div style="display:grid; grid-template-columns:minmax(620px,1fr) 320px; gap:14px; align-items:start">
+
+            <div style="min-width:0; display:flex; flex-direction:column; gap:14px">
+            <sc-if value="{{ isLoading }}" hint-placeholder-val="{{ false }}">
+              <div style="background:#fff; border:1px solid #E4E7EB; border-radius:12px; padding:20px">
+                <div style="height:11px; width:180px; border-radius:3px; background:#EDF0F3"></div>
+                <sc-for list="{{ skeleton }}" as="s" hint-placeholder-count="4">
+                  <div style="display:grid; grid-template-columns:1.6fr 118px 96px 96px 120px; gap:18px; align-items:center; padding:16px 0; border-bottom:1px solid #F4F6F8">
+                    <div>
+                      <div style="height:10px; width:46%; border-radius:3px; background:#EDF0F3"></div>
+                      <div style="height:9px; width:64%; border-radius:3px; background:#F4F6F8; margin-top:7px"></div>
+                    </div>
+                    <div style="height:9px; border-radius:3px; background:#EDF0F3"></div>
+                    <div style="height:9px; width:40%; border-radius:3px; background:#F1F3F6"></div>
+                    <div style="height:9px; width:40%; border-radius:3px; background:#F1F3F6"></div>
+                    <div style="height:9px; width:70%; border-radius:3px; background:#F1F3F6"></div>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ isBlank }}" hint-placeholder-val="{{ false }}">
+              <div style="background:#fff; border:1px solid #E4E7EB; border-radius:12px; padding:44px 40px; display:flex; flex-direction:column; align-items:center; text-align:center">
+                <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:0.08em; text-transform:uppercase; color:#7B8492">Aucun relevé</div>
+                <h2 style="margin:12px 0 8px; font-size:19px; font-weight:600; letter-spacing:-0.02em">Le premier crawl n'a pas encore eu lieu</h2>
+                <p style="margin:0; max-width:430px; font-size:13px; line-height:1.6; color:#667080; text-wrap:pretty">Validez le périmètre à surveiller — pages clés et gabarits — pour lancer le premier passage. Le score de conformité et les non-conformités apparaîtront ici sous une quinzaine de minutes.</p>
+                <div style="display:flex; gap:9px; margin-top:20px">
+                  <button onClick="{{ goAddSite }}" style="padding:9px 15px; border:1px solid #2F5BD0; border-radius:8px; background:#2F5BD0; font:inherit; font-size:13px; font-weight:500; color:#fff; cursor:pointer" style-hover="background:#22459C; border-color:#22459C">Définir le périmètre</button>
+                  <button onClick="{{ goCrawling }}" style="padding:9px 15px; border:1px solid #D5DAE1; border-radius:8px; background:#fff; font:inherit; font-size:13px; color:#3A4250; cursor:pointer" style-hover="border-color:#A9B2BF; background:#FAFBFC">Voir un crawl en cours</button>
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ hasSiteData }}" hint-placeholder-val="{{ true }}">
+            <div style="background:#fff; border:1px solid #E4E7EB; border-radius:12px; overflow:hidden">
+              <div style="padding:15px 20px; border-bottom:1px solid #EDF0F3; display:flex; align-items:center; justify-content:space-between">
+                <h2 style="margin:0; font-size:14.5px; font-weight:600; letter-spacing:-0.01em">Sites surveillés</h2>
+                <span style="font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:#7B8492">Score = critères RGAA automatisables validés</span>
+              </div>
+              <div style="display:grid; grid-template-columns:1.6fr 118px 96px 96px 120px; gap:0; padding:9px 20px; background:#FAFBFC; border-bottom:1px solid #EDF0F3; font-family:'IBM Plex Mono',monospace; font-size:9.5px; letter-spacing:0.07em; text-transform:uppercase; color:#7B8492">
+                <div>Site</div><div>Conformité</div><div>Critiques</div><div>Majeures</div><div>Dernier crawl</div>
+              </div>
+              <sc-for list="{{ sites }}" as="site" hint-placeholder-count="5">
+                <button onClick="{{ site.go }}" style="width:100%; display:grid; grid-template-columns:1.6fr 118px 96px 96px 120px; align-items:center; gap:0; padding:14px 20px; border:0; border-bottom:1px solid #F1F3F6; background:#fff; font:inherit; text-align:left; cursor:pointer" style-hover="background:#FAFBFC">
+                  <div>
+                    <div style="font-size:13.5px; font-weight:500; letter-spacing:-0.01em">{{ site.name }}</div>
+                    <div style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:#7B8492; margin-top:2px">{{ site.url }}</div>
+                  </div>
+                  <div>
+                    <div style="display:flex; align-items:baseline; gap:6px">
+                      <span style="font-size:17px; font-weight:600; letter-spacing:-0.02em; color:{{ site.scoreColor }}">{{ site.score }}</span>
+                      <span style="font-size:11px; color:{{ site.deltaColor }}">{{ site.delta }}</span>
+                    </div>
+                    <div style="margin-top:6px; height:4px; border-radius:3px; background:#EDF0F3; overflow:hidden">
+                      <div style="height:100%; border-radius:3px; width:{{ site.barWidth }}; background:{{ site.scoreColor }}"></div>
+                    </div>
+                  </div>
+                  <div style="font-family:'IBM Plex Mono',monospace; font-size:13px; color:{{ site.critColor }}; font-weight:500">{{ site.critical }}</div>
+                  <div style="font-family:'IBM Plex Mono',monospace; font-size:13px; color:#3A4250">{{ site.serious }}</div>
+                  <div style="font-size:12px; color:#7B8492">{{ site.lastCrawl }}</div>
+                </button>
+              </sc-for>
+            </div>
+            </sc-if>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:14px">
+              <div style="background:#fff; border:1px solid #E4E7EB; border-radius:12px; padding:18px 20px 20px">
+                <h2 style="margin:0 0 3px; font-size:14.5px; font-weight:600; letter-spacing:-0.01em">Obligations légales</h2>
+                <p style="margin:0 0 15px; font-size:12px; color:#7B8492; line-height:1.5">European Accessibility Act — applicable depuis le 28 juin 2025</p>
+                <sc-for list="{{ obligations }}" as="o" hint-placeholder-count="3">
+                  <div style="display:flex; gap:11px; padding:11px 0; border-top:1px solid #F1F3F6">
+                    <div style="width:7px; height:7px; border-radius:50%; background:{{ o.color }}; margin-top:5px; flex:0 0 7px"></div>
+                    <div style="flex:1">
+                      <div style="font-size:12.5px; font-weight:500; line-height:1.4">{{ o.title }}</div>
+                      <div style="font-size:11.5px; color:#7B8492; margin-top:2px">{{ o.meta }}</div>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+
+              <div style="background:#fff; border:1px solid #E4E7EB; border-radius:12px; padding:18px 20px 20px">
+                <h2 style="margin:0 0 13px; font-size:14.5px; font-weight:600; letter-spacing:-0.01em">Activité récente</h2>
+                <sc-for list="{{ activity }}" as="a" hint-placeholder-count="4">
+                  <div style="display:flex; gap:11px; padding:9px 0">
+                    <div style="font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:#9AA3B0; width:44px; flex:0 0 44px; padding-top:1px">{{ a.time }}</div>
+                    <div style="flex:1; font-size:12.5px; line-height:1.45; color:#3A4250; text-wrap:pretty">{{ a.text }}</div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- ══ Non-conformités ══ -->
+    <sc-if value="{{ isIssues }}" hint-placeholder-val="{{ false }}">
+      <div>
+        <header style="padding:26px 40px 0; background:#fff; border-bottom:1px solid #E4E7EB">
+          <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:24px; flex-wrap:wrap">
+            <div>
+              <div style="font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:#7B8492; margin-bottom:7px">atelierducuir.com · 128 pages · crawl toutes les 6 h</div>
+              <h1 style="margin:0 0 8px; font-size:25px; font-weight:600; letter-spacing:-0.025em">Atelier du Cuir</h1>
+              <div style="display:flex; align-items:center; gap:9px; margin-bottom:20px">
+                <span style="font-family:'IBM Plex Mono',monospace; font-size:10.5px; padding:3px 9px; border-radius:5px; background:#FBEAE8; color:#9E2E24; font-weight:500">NON CONFORME</span>
+                <span style="font-size:12.5px; color:#7B8492">58 / 100 — 6 points perdus au déploiement #482</span>
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:26px; padding-top:6px">
+              <svg width="98" height="98" viewBox="0 0 98 98" aria-hidden="true">
+                <circle cx="49" cy="49" r="42" fill="none" stroke="#EDF0F3" stroke-width="10"></circle>
+                <circle cx="49" cy="49" r="42" fill="none" stroke="#C08A14" stroke-width="10" stroke-linecap="round" stroke-dasharray="153 264" transform="rotate(-90 49 49)"></circle>
+                <text x="49" y="55" text-anchor="middle" font-family="Instrument Sans" font-size="26" font-weight="600" fill="#16191D">58</text>
+              </svg>
+              <div style="display:flex; flex-direction:column; gap:9px">
+                <sc-for list="{{ severities }}" as="sv" hint-placeholder-count="3">
+                  <div style="display:flex; align-items:center; gap:9px">
+                    <div style="width:9px; height:9px; border-radius:2px; background:{{ sv.color }}"></div>
+                    <div style="font-family:'IBM Plex Mono',monospace; font-size:14px; font-weight:500; width:26px">{{ sv.count }}</div>
+                    <div style="font-size:12.5px; color:#3A4250">{{ sv.label }}</div>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex; gap:26px">
+            <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4">
+              <div style="{{ t.style }}">{{ t.label }}</div>
+            </sc-for>
+          </div>
+        </header>
+
+        <div style="padding:22px 40px 46px">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:14px">
+            <div style="font-size:13px; color:#667080">{{ issueCountLabel }}, triées par impact utilisateur × nombre de pages touchées</div>
+            <div style="display:flex; gap:7px">
+              <sc-for list="{{ filters }}" as="f" hint-placeholder-count="3">
+                <button onClick="{{ f.pick }}" style="{{ f.style }}">{{ f.label }}</button>
+              </sc-for>
+            </div>
+          </div>
+
+          <sc-if value="{{ noIssues }}" hint-placeholder-val="{{ false }}">
+            <div style="background:#fff; border:1px dashed #D5DAE1; border-radius:11px; padding:40px; display:flex; flex-direction:column; align-items:center; text-align:center">
+              <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:0.08em; text-transform:uppercase; color:#7B8492">Aucun résultat</div>
+              <h2 style="margin:11px 0 7px; font-size:17px; font-weight:600; letter-spacing:-0.02em">Aucune non-conformité ne correspond à ce filtre</h2>
+              <p style="margin:0; max-width:400px; font-size:12.5px; line-height:1.55; color:#667080; text-wrap:pretty">Aucune correction confirmée sur atelierducuir.com depuis le 1er août. Les corrections apparaissent ici après validation par un crawl.</p>
+              <button onClick="{{ resetFilter }}" style="margin-top:18px; padding:8px 14px; border:1px solid #D5DAE1; border-radius:8px; background:#fff; font:inherit; font-size:12.5px; color:#3A4250; cursor:pointer" style-hover="border-color:#A9B2BF; background:#FAFBFC">Afficher toutes les non-conformités</button>
+            </div>
+          </sc-if>
+
+          <div style="display:flex; flex-direction:column; gap:9px">
+            <sc-for list="{{ issues }}" as="i" hint-placeholder-count="6">
+              <div style="background:#fff; border:1px solid #E4E7EB; border-radius:11px; padding:16px 18px; display:grid; grid-template-columns:78px 1fr 128px 96px; gap:18px; align-items:start" style-hover="border-color:#C9D0DA">
+                <div>
+                  <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:0.05em; padding:3px 0; border-radius:5px; text-align:center; background:{{ i.sevBg }}; color:{{ i.sevFg }}; font-weight:500">{{ i.severity }}</div>
+                  <div style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:#7B8492; text-align:center; margin-top:6px">{{ i.criterion }}</div>
+                </div>
+                <div>
+                  <div style="font-size:14px; font-weight:500; letter-spacing:-0.01em; line-height:1.4; text-wrap:pretty">{{ i.title }}</div>
+                  <div style="font-size:12.5px; color:#667080; margin-top:5px; line-height:1.5; text-wrap:pretty">{{ i.detail }}</div>
+                  <div style="display:flex; gap:7px; margin-top:10px; flex-wrap:wrap">
+                    <span style="font-family:'IBM Plex Mono',monospace; font-size:10.5px; padding:3px 8px; border-radius:5px; background:#F1F3F6; color:#5A6472">axe: {{ i.rule }}</span>
+                    <span style="font-family:'IBM Plex Mono',monospace; font-size:10.5px; padding:3px 8px; border-radius:5px; background:#F1F3F6; color:#5A6472">{{ i.area }}</span>
+                  </div>
+                </div>
+                <div>
+                  <div style="font-family:'IBM Plex Mono',monospace; font-size:16px; font-weight:500">{{ i.occurrences }}</div>
+                  <div style="font-size:11.5px; color:#7B8492; margin-top:2px">occurrences · {{ i.pages }} pages</div>
+                </div>
+                <div style="text-align:right">
+                  <div style="font-size:12px; color:#7B8492">Effort estimé</div>
+                  <div style="font-size:13.5px; font-weight:500; margin-top:3px">{{ i.effort }}</div>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- ══ Déploiements ══ -->
+    <sc-if value="{{ isDeploys }}" hint-placeholder-val="{{ false }}">
+      <div>
+        <header style="padding:30px 40px 22px; border-bottom:1px solid #E4E7EB; background:#fff">
+          <h1 style="margin:0 0 6px; font-size:25px; font-weight:600; letter-spacing:-0.025em">Déploiements</h1>
+          <p style="margin:0; font-size:13.5px; color:#667080">Chaque build déclenche un contrôle sur les pages critiques via webhook CI/CD. Une régression bloque la publication.</p>
+        </header>
+        <div style="padding:26px 40px 46px; display:grid; grid-template-columns:minmax(620px,1fr) 300px; gap:14px; align-items:start">
+          <div style="display:flex; flex-direction:column; gap:9px">
+            <sc-for list="{{ deploys }}" as="d" hint-placeholder-count="4">
+              <div style="background:#fff; border:1px solid #E4E7EB; border-left:3px solid {{ d.accent }}; border-radius:11px; padding:16px 18px; display:grid; grid-template-columns:150px 1fr 130px 150px; gap:18px; align-items:center">
+                <div>
+                  <div style="font-family:'IBM Plex Mono',monospace; font-size:13px; font-weight:500">{{ d.id }}</div>
+                  <div style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:#7B8492; margin-top:3px">{{ d.sha }} · {{ d.branch }}</div>
+                </div>
+                <div>
+                  <div style="font-size:13.5px; font-weight:500; letter-spacing:-0.01em">{{ d.status }}</div>
+                  <div style="font-size:12.5px; color:#667080; margin-top:3px; text-wrap:pretty">{{ d.summary }}</div>
+                </div>
+                <div>
+                  <div style="font-size:19px; font-weight:600; letter-spacing:-0.02em; color:{{ d.deltaColor }}">{{ d.delta }}</div>
+                  <div style="font-size:11.5px; color:#7B8492">points de conformité</div>
+                </div>
+                <div style="text-align:right">
+                  <div style="font-size:12.5px; color:#7B8492">{{ d.when }}</div>
+                  <div style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:#9AA3B0; margin-top:3px">{{ d.duration }}</div>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+          <div style="background:#12161C; border-radius:12px; padding:18px 20px 20px; color:#C7CDD6">
+            <h2 style="margin:0 0 12px; font-size:13.5px; font-weight:600; color:#fff">Intégration</h2>
+            <p style="margin:0 0 13px; font-size:12px; line-height:1.55; color:#8A94A3; text-wrap:pretty">Ajoutez une étape à votre pipeline. Le job échoue si le score perd plus de 2 points ou si une non-conformité critique apparaît.</p>
+            <pre style="margin:0; font-family:'IBM Plex Mono',monospace; font-size:10.5px; line-height:1.75; color:#A9C2F5; background:#0C1016; border:1px solid #222933; border-radius:8px; padding:13px 14px; overflow-x:auto">- name: A11yWatch
+  uses: a11ywatch/check@v1
+  with:
+    site: atelierducuir.com
+    fail_on: critical
+    max_drop: 2</pre>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- ══ Documents ══ -->
+    <sc-if value="{{ isDocs }}" hint-placeholder-val="{{ false }}">
+      <div>
+        <header style="padding:30px 40px 22px; border-bottom:1px solid #E4E7EB; background:#fff">
+          <h1 style="margin:0 0 6px; font-size:25px; font-weight:600; letter-spacing:-0.025em">Documents réglementaires</h1>
+          <p style="margin:0; font-size:13.5px; color:#667080">Brouillons générés à partir des relevés de conformité. À faire valider par un audit humain avant publication.</p>
+        </header>
+        <div style="padding:26px 40px 46px; display:grid; grid-template-columns:340px minmax(560px,1fr); gap:14px; align-items:start">
+          <div style="display:flex; flex-direction:column; gap:9px">
+            <sc-for list="{{ docs }}" as="d" hint-placeholder-count="3">
+              <div onClick="{{ d.go }}" style="background:#fff; border:1px solid #E4E7EB; border-radius:11px; padding:16px 18px; cursor:pointer" style-hover="border-color:#C9D0DA">
+                <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:12px">
+                  <div style="font-size:13.5px; font-weight:500; letter-spacing:-0.01em; line-height:1.4">{{ d.title }}</div>
+                  <span style="font-family:'IBM Plex Mono',monospace; font-size:9.5px; padding:3px 7px; border-radius:5px; background:{{ d.bg }}; color:{{ d.fg }}; white-space:nowrap">{{ d.state }}</span>
+                </div>
+                <div style="font-size:12px; color:#7B8492; margin-top:6px; line-height:1.5; text-wrap:pretty">{{ d.meta }}</div>
+              </div>
+            </sc-for>
+            <div style="background:#FFF9E9; border:1px solid #EDDCAF; border-radius:11px; padding:15px 17px">
+              <div style="font-size:12.5px; font-weight:500; margin-bottom:5px">Ce que l'outil ne fait pas</div>
+              <p style="margin:0; font-size:12px; line-height:1.55; color:#6B5A2E; text-wrap:pretty">Les tests automatisés couvrent environ un tiers des 106 critères RGAA. La déclaration doit s'appuyer sur un audit manuel (2 000 à 5 000 € HT, fourchette DINUM).</p>
+            </div>
+          </div>
+
+          <div style="background:#fff; border:1px solid #E4E7EB; border-radius:12px; overflow:hidden">
+            <div style="padding:12px 20px; border-bottom:1px solid #EDF0F3; display:flex; align-items:center; justify-content:space-between; background:#FAFBFC">
+              <span style="font-family:'IBM Plex Mono',monospace; font-size:10.5px; letter-spacing:0.06em; text-transform:uppercase; color:#7B8492">Aperçu — declaration-accessibilite.pdf</span>
+              <div style="display:flex; gap:8px">
+                <button style="padding:6px 12px; border:1px solid #D5DAE1; border-radius:7px; background:#fff; font:inherit; font-size:12px; color:#3A4250; cursor:pointer" style-hover="background:#F4F6F8">Modifier</button>
+                <button style="padding:6px 12px; border:1px solid #2F5BD0; border-radius:7px; background:#2F5BD0; font:inherit; font-size:12px; color:#fff; cursor:pointer" style-hover="background:#22459C">Télécharger</button>
+              </div>
+            </div>
+            <div style="padding:38px 52px 46px; max-width:720px">
+              <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:0.09em; text-transform:uppercase; color:#9AA3B0">Brouillon · généré le 21 août 2026</div>
+              <h2 style="margin:14px 0 6px; font-size:23px; font-weight:600; letter-spacing:-0.025em">Déclaration d'accessibilité</h2>
+              <p style="margin:0 0 22px; font-size:13.5px; color:#667080">Atelier du Cuir SAS s'engage à rendre son site internet accessible conformément à l'article 47 de la loi n° 2005-102 du 11 février 2005.</p>
+              <div style="height:1px; background:#EDF0F3; margin-bottom:22px"></div>
+              <sc-for list="{{ declaration }}" as="d" hint-placeholder-count="4">
+                <div style="margin-bottom:20px">
+                  <h3 style="margin:0 0 6px; font-size:13px; font-weight:600; letter-spacing:-0.005em">{{ d.h }}</h3>
+                  <p style="margin:0; font-size:13px; line-height:1.65; color:#3A4250; text-wrap:pretty">{{ d.p }}</p>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- ══ Alertes ══ -->
+    <sc-if value="{{ isAlerts }}" hint-placeholder-val="{{ false }}">
+      <div>
+        <header style="padding:30px 40px 22px; border-bottom:1px solid #E4E7EB; background:#fff">
+          <h1 style="margin:0 0 6px; font-size:25px; font-weight:600; letter-spacing:-0.025em">Alertes</h1>
+          <p style="margin:0; font-size:13.5px; color:#667080">Notifications envoyées lorsqu'un contenu publié casse la conformité.</p>
+        </header>
+        <div style="padding:26px 40px 46px; display:flex; flex-direction:column; gap:9px; max-width:1000px">
+          <sc-for list="{{ alerts }}" as="a" hint-placeholder-count="5">
+            <div onClick="{{ a.go }}" style="background:#fff; border:1px solid #E4E7EB; border-radius:11px; padding:15px 18px; display:flex; gap:15px; align-items:flex-start; cursor:pointer" style-hover="border-color:#C9D0DA">
+              <div style="width:8px; height:8px; border-radius:50%; background:{{ a.color }}; margin-top:6px; flex:0 0 8px"></div>
+              <div style="flex:1">
+                <div style="font-size:13.5px; font-weight:500; letter-spacing:-0.01em; line-height:1.4">{{ a.title }}</div>
+                <div style="font-size:12.5px; color:#667080; margin-top:4px; line-height:1.5; text-wrap:pretty">{{ a.detail }}</div>
+              </div>
+              <div style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:#9AA3B0; white-space:nowrap; padding-top:2px">{{ a.when }}</div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- ══ Ajouter un site ══ -->
+    <sc-if value="{{ isAddSite }}" hint-placeholder-val="{{ false }}">
+      <div>
+        <header style="padding:26px 40px 24px; border-bottom:1px solid #E4E7EB; background:#fff">
+          <button onClick="{{ goOverview }}" style="margin:0 0 12px; padding:0; border:0; background:transparent; font:inherit; font-size:12.5px; color:#667080; cursor:pointer" style-hover="color:#16191D">← Vue d'ensemble</button>
+          <h1 style="margin:0 0 6px; font-size:25px; font-weight:600; letter-spacing:-0.025em">Ajouter un site</h1>
+          <p style="margin:0; font-size:13.5px; color:#667080">Trois minutes de configuration. Le premier crawl démarre à l'enregistrement.</p>
+        </header>
+
+        <div style="padding:26px 40px 46px; display:grid; grid-template-columns:minmax(620px,1fr) 320px; gap:14px; align-items:start">
+          <div style="background:#fff; border:1px solid #E4E7EB; border-radius:12px; overflow:hidden">
+
+            <div style="display:flex; border-bottom:1px solid #EDF0F3">
+              <sc-for list="{{ steps }}" as="st" hint-placeholder-count="3">
+                <div style="{{ st.style }}">
+                  <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:0.07em; color:{{ st.numColor }}">ÉTAPE {{ st.n }}</div>
+                  <div style="font-size:13px; font-weight:500; margin-top:4px; letter-spacing:-0.005em">{{ st.label }}</div>
+                </div>
+              </sc-for>
+            </div>
+
+            <div style="padding:26px 28px 28px; display:flex; flex-direction:column; gap:24px">
+
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px">
+                <div>
+                  <label style="display:block; font-size:12.5px; font-weight:500; margin-bottom:7px">Nom du site</label>
+                  <div style="padding:10px 13px; border:1px solid #D5DAE1; border-radius:8px; font-size:13.5px; background:#fff">Atelier du Cuir</div>
+                </div>
+                <div>
+                  <label style="display:block; font-size:12.5px; font-weight:500; margin-bottom:7px">URL de départ</label>
+                  <div style="padding:10px 13px; border:1px solid #2F5BD0; border-radius:8px; font-family:'IBM Plex Mono',monospace; font-size:13px; background:#fff; box-shadow:0 0 0 3px #E7EDFB">https://atelierducuir.com</div>
+                </div>
+              </div>
+
+              <div>
+                <div style="display:flex; align-items:baseline; justify-content:space-between; margin-bottom:4px">
+                  <label style="font-size:12.5px; font-weight:500">Pages clés à surveiller en priorité</label>
+                  <span style="font-size:11.5px; color:#7B8492">Contrôlées à chaque déploiement</span>
+                </div>
+                <p style="margin:0 0 11px; font-size:12px; color:#7B8492; line-height:1.5">Le tunnel d'achat concentre l'essentiel du risque juridique. Détecté automatiquement, modifiable.</p>
+                <div style="display:flex; flex-direction:column; gap:7px">
+                  <sc-for list="{{ keyPages }}" as="kp" hint-placeholder-count="4">
+                    <div style="display:flex; align-items:center; gap:11px; padding:9px 13px; border:1px solid #E4E7EB; border-radius:8px; background:#FAFBFC">
+                      <div style="width:15px; height:15px; border-radius:4px; background:{{ kp.boxBg }}; border:1px solid {{ kp.boxBorder }}; flex:0 0 15px"></div>
+                      <span style="font-family:'IBM Plex Mono',monospace; font-size:12px; color:#3A4250; flex:1">{{ kp.path }}</span>
+                      <span style="font-size:11.5px; color:#7B8492">{{ kp.note }}</span>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px">
+                <div>
+                  <label style="display:block; font-size:12.5px; font-weight:500; margin-bottom:9px">Fréquence de crawl</label>
+                  <div style="display:flex; gap:7px; flex-wrap:wrap">
+                    <sc-for list="{{ frequencies }}" as="f" hint-placeholder-count="4">
+                      <button onClick="{{ f.pick }}" style="{{ f.style }}">{{ f.label }}</button>
+                    </sc-for>
+                  </div>
+                </div>
+                <div>
+                  <label style="display:block; font-size:12.5px; font-weight:500; margin-bottom:9px">Profondeur maximale</label>
+                  <div style="padding:10px 13px; border:1px solid #D5DAE1; border-radius:8px; font-size:13.5px; display:flex; justify-content:space-between; color:#3A4250">
+                    <span>4 niveaux</span><span style="color:#9AA3B0">≈ 128 pages</span>
+                  </div>
+                </div>
+              </div>
+
+              <div style="border-top:1px solid #EDF0F3; padding-top:22px">
+                <label style="display:block; font-size:12.5px; font-weight:500; margin-bottom:9px">Contrôle au déploiement</label>
+                <div style="display:flex; align-items:flex-start; gap:12px; padding:14px 16px; border:1px solid #E4E7EB; border-radius:9px; background:#FAFBFC">
+                  <div style="width:34px; height:20px; border-radius:20px; background:#2F5BD0; padding:2px; display:flex; justify-content:flex-end; flex:0 0 34px; margin-top:1px">
+                    <div style="width:16px; height:16px; border-radius:50%; background:#fff"></div>
+                  </div>
+                  <div style="flex:1">
+                    <div style="font-size:13px; font-weight:500">Bloquer le déploiement en cas de régression critique</div>
+                    <p style="margin:5px 0 0; font-size:12px; color:#667080; line-height:1.5; text-wrap:pretty">Un webhook sera généré après l'enregistrement. Le job échoue si une non-conformité critique apparaît ou si le score perd plus de 2 points.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div style="display:flex; justify-content:flex-end; gap:9px; border-top:1px solid #EDF0F3; padding-top:20px">
+                <button onClick="{{ goOverview }}" style="padding:10px 16px; border:1px solid #D5DAE1; border-radius:8px; background:#fff; font:inherit; font-size:13px; color:#3A4250; cursor:pointer" style-hover="background:#F4F6F8">Annuler</button>
+                <button onClick="{{ goCrawling }}" style="padding:10px 16px; border:1px solid #2F5BD0; border-radius:8px; background:#2F5BD0; font:inherit; font-size:13px; font-weight:500; color:#fff; cursor:pointer" style-hover="background:#22459C">Enregistrer et lancer le crawl</button>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:14px">
+            <div style="background:#fff; border:1px solid #E4E7EB; border-radius:12px; padding:18px 20px 20px">
+              <h2 style="margin:0 0 13px; font-size:14.5px; font-weight:600; letter-spacing:-0.01em">Ce qui sera vérifié</h2>
+              <sc-for list="{{ checks }}" as="c" hint-placeholder-count="4">
+                <div style="display:flex; gap:11px; padding:9px 0; border-top:1px solid #F1F3F6">
+                  <div style="font-family:'IBM Plex Mono',monospace; font-size:12px; color:#2F5BD0; width:34px; flex:0 0 34px">{{ c.n }}</div>
+                  <div style="flex:1; font-size:12.5px; line-height:1.45; color:#3A4250; text-wrap:pretty">{{ c.text }}</div>
+                </div>
+              </sc-for>
+            </div>
+            <div style="background:#FFF9E9; border:1px solid #EDDCAF; border-radius:12px; padding:15px 17px">
+              <div style="font-size:12.5px; font-weight:500; margin-bottom:5px">Couverture des tests automatisés</div>
+              <p style="margin:0; font-size:12px; line-height:1.55; color:#6B5A2E; text-wrap:pretty">Environ un tiers des 106 critères RGAA est vérifiable automatiquement. Le reste relève d'un audit humain.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- ══ Portefeuille clients ══ -->
+    <sc-if value="{{ isPortfolio }}" hint-placeholder-val="{{ false }}">
+      <div>
+        <header style="padding:30px 40px 22px; border-bottom:1px solid #E4E7EB; background:#fff">
+          <div style="display:flex; align-items:flex-end; justify-content:space-between; gap:24px; flex-wrap:wrap">
+            <div>
+              <h1 style="margin:0 0 6px; font-size:25px; font-weight:600; letter-spacing:-0.025em">Portefeuille clients</h1>
+              <p style="margin:0; font-size:13.5px; color:#667080">5 clients · 12 sites · 3 échéances contractuelles dans les 30 jours</p>
+            </div>
+            <div style="display:flex; gap:9px">
+              <button style="padding:9px 15px; border:1px solid #D5DAE1; border-radius:8px; background:#fff; font:inherit; font-size:13px; color:#3A4250; cursor:pointer" style-hover="background:#FAFBFC">Rapport en marque blanche</button>
+              <button style="padding:9px 15px; border:1px solid #2F5BD0; border-radius:8px; background:#2F5BD0; font:inherit; font-size:13px; font-weight:500; color:#fff; cursor:pointer" style-hover="background:#22459C">Inviter un client</button>
+            </div>
+          </div>
+        </header>
+        <div style="padding:26px 40px 46px; display:flex; flex-direction:column; gap:14px">
+          <div style="display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px">
+            <sc-for list="{{ clients }}" as="cl" hint-placeholder-count="6">
+              <div style="background:#fff; border:1px solid #E4E7EB; border-radius:12px; padding:20px 22px 22px" style-hover="border-color:#C9D0DA">
+                <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:12px">
+                  <div>
+                    <div style="font-size:15px; font-weight:600; letter-spacing:-0.015em">{{ cl.name }}</div>
+                    <div style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:#7B8492; margin-top:3px">{{ cl.sites }}</div>
+                  </div>
+                  <span style="font-family:'IBM Plex Mono',monospace; font-size:9.5px; padding:3px 8px; border-radius:5px; background:{{ cl.bg }}; color:{{ cl.fg }}; white-space:nowrap">{{ cl.state }}</span>
+                </div>
+                <div style="display:flex; align-items:baseline; gap:9px; margin:18px 0 8px">
+                  <span style="font-size:29px; font-weight:600; letter-spacing:-0.035em; line-height:1; color:{{ cl.scoreColor }}">{{ cl.score }}</span>
+                  <span style="font-size:12.5px; color:{{ cl.deltaColor }}">{{ cl.delta }} ce mois</span>
+                </div>
+                <div style="height:4px; border-radius:3px; background:#EDF0F3; overflow:hidden; margin-bottom:16px">
+                  <div style="height:100%; border-radius:3px; width:{{ cl.barWidth }}; background:{{ cl.scoreColor }}"></div>
+                </div>
+                <div style="display:flex; justify-content:space-between; gap:10px; padding-top:14px; border-top:1px solid #F1F3F6; font-size:12px; color:#667080">
+                  <span>{{ cl.critical }} critiques ouvertes</span>
+                  <span style="color:{{ cl.dueColor }}">{{ cl.due }}</span>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- ══ Rapport PDF ══ -->
+    <sc-if value="{{ isReport }}" hint-placeholder-val="{{ false }}">
+      <div style="background:#E9ECF0; min-height:100vh">
+        <header style="padding:14px 40px; border-bottom:1px solid #D5DAE1; background:#fff; display:flex; align-items:center; justify-content:space-between; gap:20px; position:sticky; top:0; z-index:3">
+          <div style="display:flex; align-items:center; gap:18px">
+            <button onClick="{{ goDocs }}" style="padding:0; border:0; background:transparent; font:inherit; font-size:12.5px; color:#667080; cursor:pointer" style-hover="color:#16191D">← Documents</button>
+            <span style="font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:#3A4250">rapport-conformite-2026-08.pdf</span>
+            <span style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:#9AA3B0">page 1 / 14</span>
+          </div>
+          <div style="display:flex; gap:8px">
+            <button style="padding:7px 13px; border:1px solid #D5DAE1; border-radius:7px; background:#fff; font:inherit; font-size:12.5px; color:#3A4250; cursor:pointer" style-hover="background:#F4F6F8">Envoyer au client</button>
+            <button style="padding:7px 13px; border:1px solid #2F5BD0; border-radius:7px; background:#2F5BD0; font:inherit; font-size:12.5px; font-weight:500; color:#fff; cursor:pointer" style-hover="background:#22459C">Télécharger le PDF</button>
+          </div>
+        </header>
+        <div style="padding:34px 40px 60px; display:flex; justify-content:center">
+          <div style="width:794px; background:#fff; box-shadow:0 2px 14px rgba(16,25,40,0.12); padding:64px 68px 72px">
+            <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:20px; padding-bottom:22px; border-bottom:2px solid #16191D">
+              <div>
+                <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:0.09em; color:#7B8492">RAPPORT DE CONFORMITÉ MENSUEL</div>
+                <h1 style="margin:11px 0 5px; font-size:27px; font-weight:600; letter-spacing:-0.03em">Atelier du Cuir</h1>
+                <div style="font-size:13px; color:#667080">atelierducuir.com · période du 1er au 31 août 2026</div>
+              </div>
+              <div style="text-align:right">
+                <div style="font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:0.09em; color:#7B8492">RÉFÉRENTIEL</div>
+                <div style="font-size:13px; margin-top:9px; line-height:1.5">RGAA 4.1<br />EN 301 549 v3.2.1</div>
+              </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:20px; padding:26px 0; border-bottom:1px solid #E4E7EB">
+              <sc-for list="{{ reportKpis }}" as="rk" hint-placeholder-count="4">
+                <div>
+                  <div style="font-family:'IBM Plex Mono',monospace; font-size:9.5px; letter-spacing:0.07em; text-transform:uppercase; color:#7B8492">{{ rk.label }}</div>
+                  <div style="font-size:25px; font-weight:600; letter-spacing:-0.03em; margin-top:8px; color:{{ rk.color }}">{{ rk.value }}</div>
+                </div>
+              </sc-for>
+            </div>
+
+            <h2 style="margin:30px 0 9px; font-size:15px; font-weight:600; letter-spacing:-0.01em">1. Synthèse</h2>
+            <p style="margin:0 0 12px; font-size:13px; line-height:1.7; color:#3A4250; text-wrap:pretty">Le site atelierducuir.com est non conforme au RGAA 4.1. Sur les critères vérifiables automatiquement, 58 % sont validés, en recul de 6 points sur la période. Le recul provient du déploiement #482 du 21 août, qui a introduit neuf non-conformités critiques dans le tunnel d'achat.</p>
+            <p style="margin:0 0 12px; font-size:13px; line-height:1.7; color:#3A4250; text-wrap:pretty">Ces relevés couvrent environ un tiers des 106 critères du référentiel. Ils ne se substituent pas à un audit manuel, seul à même d'établir le taux de conformité officiel publié dans la déclaration d'accessibilité.</p>
+
+            <h2 style="margin:30px 0 13px; font-size:15px; font-weight:600; letter-spacing:-0.01em">2. Non-conformités critiques ouvertes</h2>
+            <div style="border:1px solid #E4E7EB">
+              <div style="display:grid; grid-template-columns:74px 1fr 74px 74px; gap:0; padding:9px 14px; background:#FAFBFC; border-bottom:1px solid #E4E7EB; font-family:'IBM Plex Mono',monospace; font-size:9px; letter-spacing:0.07em; text-transform:uppercase; color:#7B8492">
+                <div>Critère</div><div>Intitulé</div><div>Occur.</div><div>Pages</div>
+              </div>
+              <sc-for list="{{ reportRows }}" as="rr" hint-placeholder-count="5">
+                <div style="display:grid; grid-template-columns:74px 1fr 74px 74px; gap:0; padding:10px 14px; border-bottom:1px solid #F1F3F6; font-size:12px; align-items:baseline">
+                  <div style="font-family:'IBM Plex Mono',monospace; color:#667080">{{ rr.crit }}</div>
+                  <div style="color:#16191D; line-height:1.45; padding-right:12px">{{ rr.title }}</div>
+                  <div style="font-family:'IBM Plex Mono',monospace">{{ rr.occ }}</div>
+                  <div style="font-family:'IBM Plex Mono',monospace">{{ rr.pages }}</div>
+                </div>
+              </sc-for>
+            </div>
+
+            <h2 style="margin:30px 0 9px; font-size:15px; font-weight:600; letter-spacing:-0.01em">3. Méthodologie</h2>
+            <p style="margin:0 0 30px; font-size:13px; line-height:1.7; color:#3A4250; text-wrap:pretty">Crawl headless (Playwright, Chromium 128) sur 128 pages, exécuté toutes les six heures. Tests automatisés via axe-core 4.9 sur les critères RGAA automatisables. Les pages du tunnel d'achat sont recontrôlées à chaque déploiement via webhook.</p>
+
+            <div style="padding-top:18px; border-top:1px solid #E4E7EB; display:flex; justify-content:space-between; gap:20px; font-family:'IBM Plex Mono',monospace; font-size:9.5px; color:#9AA3B0">
+              <span>Généré le 21 août 2026 par A11yWatch FR</span>
+              <span>Page 1 / 14</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- ══ Email d'alerte ══ -->
+    <sc-if value="{{ isEmail }}" hint-placeholder-val="{{ false }}">
+      <div style="background:#E9ECF0; min-height:100vh">
+        <header style="padding:14px 40px; border-bottom:1px solid #D5DAE1; background:#fff; display:flex; align-items:center; justify-content:space-between; gap:20px">
+          <div style="display:flex; align-items:center; gap:18px">
+            <button onClick="{{ goAlerts }}" style="padding:0; border:0; background:transparent; font:inherit; font-size:12.5px; color:#667080; cursor:pointer" style-hover="color:#16191D">← Alertes</button>
+            <span style="font-size:13px; color:#3A4250">Aperçu de la notification envoyée</span>
+          </div>
+          <span style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:#9AA3B0">4 destinataires · envoyé il y a 5 h</span>
+        </header>
+        <div style="padding:34px 40px 60px; display:flex; justify-content:center">
+          <div style="width:620px">
+            <div style="background:#fff; border:1px solid #D5DAE1; border-radius:10px 10px 0 0; padding:16px 22px; display:flex; flex-direction:column; gap:5px; font-size:12.5px; color:#667080">
+              <div><span style="color:#9AA3B0; display:inline-block; width:64px">De</span> A11yWatch FR &lt;alertes@a11ywatch.fr&gt;</div>
+              <div><span style="color:#9AA3B0; display:inline-block; width:64px">À</span> tech@atelierducuir.com, camille@agence.fr</div>
+              <div style="color:#16191D; font-weight:500"><span style="color:#9AA3B0; display:inline-block; width:64px; font-weight:400">Objet</span> Régression critique détectée — atelierducuir.com</div>
+            </div>
+            <div style="background:#fff; border:1px solid #D5DAE1; border-top:0; border-radius:0 0 10px 10px; padding:34px 40px 38px">
+              <div style="display:flex; align-items:center; gap:9px; padding-bottom:22px; border-bottom:1px solid #EDF0F3">
+                <div style="width:22px; height:22px; border-radius:6px; background:#2F5BD0; display:flex; align-items:center; justify-content:center; color:#fff; font-size:10px; font-weight:700">A</div>
+                <span style="font-size:13px; font-weight:600; letter-spacing:-0.01em">A11yWatch FR</span>
+              </div>
+              <div style="display:inline-block; margin:24px 0 16px; padding:4px 11px; border-radius:5px; background:#FBEAE8; color:#9E2E24; font-family:'IBM Plex Mono',monospace; font-size:10.5px; font-weight:500">RÉGRESSION CRITIQUE</div>
+              <h1 style="margin:0 0 14px; font-size:21px; font-weight:600; letter-spacing:-0.025em; line-height:1.25; text-wrap:pretty">Le déploiement #482 a introduit 9 non-conformités critiques</h1>
+              <p style="margin:0 0 22px; font-size:14px; line-height:1.65; color:#3A4250; text-wrap:pretty">Le crawl lancé après la mise en production de <strong style="font-weight:600">a3f19c2</strong> sur <strong style="font-weight:600">atelierducuir.com</strong> relève une perte de 6 points de conformité. Le tunnel d'achat est concerné.</p>
+              <div style="border:1px solid #E4E7EB; border-radius:9px; overflow:hidden; margin-bottom:24px">
+                <sc-for list="{{ emailRows }}" as="er" hint-placeholder-count="3">
+                  <div style="padding:13px 16px; border-bottom:1px solid #F1F3F6; display:flex; gap:13px; align-items:baseline">
+                    <span style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:#7B8492; width:62px; flex:0 0 62px">{{ er.crit }}</span>
+                    <span style="flex:1; font-size:13px; line-height:1.45; text-wrap:pretty">{{ er.title }}</span>
+                    <span style="font-family:'IBM Plex Mono',monospace; font-size:12px; color:#3A4250">{{ er.occ }}</span>
+                  </div>
+                </sc-for>
+              </div>
+              <a href="#" style="display:inline-block; padding:12px 20px; border-radius:8px; background:#2F5BD0; color:#fff; font-size:14px; font-weight:500; text-decoration:none">Voir le détail des non-conformités</a>
+              <p style="margin:26px 0 0; padding-top:22px; border-top:1px solid #EDF0F3; font-size:12px; line-height:1.6; color:#7B8492; text-wrap:pretty">Le déploiement a été bloqué conformément à votre règle « échec sur non-conformité critique ». Vous recevez cet email parce que vous suivez atelierducuir.com. Gérer mes alertes · Se désabonner</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- ══ État des crawls ══ -->
+    <sc-if value="{{ isCrawls }}" hint-placeholder-val="{{ false }}">
+      <div>
+        <header style="padding:30px 40px 22px; border-bottom:1px solid #E4E7EB; background:#fff">
+          <h1 style="margin:0 0 6px; font-size:25px; font-weight:600; letter-spacing:-0.025em">État des crawls</h1>
+          <p style="margin:0; font-size:13.5px; color:#667080">Un crawl incomplet fausse le score. Ces incidents demandent une action de votre côté.</p>
+        </header>
+        <div style="padding:26px 40px 46px; display:grid; grid-template-columns:minmax(620px,1fr) 300px; gap:14px; align-items:start">
+          <div style="display:flex; flex-direction:column; gap:9px">
+            <sc-for list="{{ crawlStates }}" as="cs" hint-placeholder-count="5">
+              <div style="background:#fff; border:1px solid #E4E7EB; border-left:3px solid {{ cs.accent }}; border-radius:11px; padding:16px 18px">
+                <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:18px">
+                  <div style="flex:1">
+                    <div style="display:flex; align-items:center; gap:10px">
+                      <span style="font-size:13.5px; font-weight:500; letter-spacing:-0.01em">{{ cs.site }}</span>
+                      <span style="font-family:'IBM Plex Mono',monospace; font-size:9.5px; padding:2px 7px; border-radius:5px; background:{{ cs.bg }}; color:{{ cs.fg }}">{{ cs.state }}</span>
+                    </div>
+                    <div style="font-size:12.5px; color:#667080; margin-top:6px; line-height:1.5; text-wrap:pretty">{{ cs.detail }}</div>
+                    <sc-if value="{{ cs.showBar }}" hint-placeholder-val="{{ false }}">
+                      <div style="margin-top:12px; height:4px; border-radius:3px; background:#EDF0F3; overflow:hidden; max-width:340px">
+                        <div style="height:100%; border-radius:3px; width:{{ cs.progress }}; background:#2F5BD0"></div>
+                      </div>
+                    </sc-if>
+                  </div>
+                  <div style="text-align:right; white-space:nowrap">
+                    <div style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:#9AA3B0">{{ cs.when }}</div>
+                    <sc-if value="{{ cs.action }}" hint-placeholder-val="{{ false }}">
+                      <button style="margin-top:9px; padding:7px 12px; border:1px solid #D5DAE1; border-radius:7px; background:#fff; font:inherit; font-size:12px; color:#3A4250; cursor:pointer" style-hover="background:#F4F6F8">{{ cs.action }}</button>
+                    </sc-if>
+                  </div>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+          <div style="background:#fff; border:1px solid #E4E7EB; border-radius:12px; padding:18px 20px 20px">
+            <h2 style="margin:0 0 12px; font-size:14.5px; font-weight:600; letter-spacing:-0.01em">Quota du plan Continu</h2>
+            <div style="display:flex; align-items:baseline; gap:7px">
+              <span style="font-size:27px; font-weight:600; letter-spacing:-0.03em; line-height:1">1 042</span>
+              <span style="font-size:12.5px; color:#7B8492">/ 1 000 pages</span>
+            </div>
+            <div style="margin:12px 0 14px; height:5px; border-radius:3px; background:#EDF0F3; overflow:hidden">
+              <div style="height:100%; border-radius:3px; width:100%; background:#BE3A2F"></div>
+            </div>
+            <p style="margin:0 0 15px; font-size:12px; line-height:1.55; color:#667080; text-wrap:pretty">Quota dépassé depuis le 19 août. Les 42 pages excédentaires ne sont plus crawlées.</p>
+            <button style="width:100%; padding:9px; border:1px solid #2F5BD0; border-radius:8px; background:#2F5BD0; font:inherit; font-size:13px; font-weight:500; color:#fff; cursor:pointer" style-hover="background:#22459C">Passer au plan Agence</button>
+            <button onClick="{{ goCrawling }}" style="width:100%; margin-top:8px; padding:9px; border:1px solid #D5DAE1; border-radius:8px; background:#fff; font:inherit; font-size:13px; color:#3A4250; cursor:pointer" style-hover="background:#F4F6F8">Voir un premier crawl</button>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- ══ Premier crawl / compte vide ══ -->
+    <sc-if value="{{ isCrawling }}" hint-placeholder-val="{{ false }}">
+      <div style="flex:1; display:flex; align-items:center; justify-content:center; padding:60px 40px">
+        <div style="max-width:520px; width:100%; text-align:center">
+          <div style="width:52px; height:52px; margin:0 auto 24px; border-radius:14px; border:1px solid #E4E7EB; background:#fff; display:flex; align-items:center; justify-content:center">
+            <div style="width:18px; height:18px; border-radius:50%; border:2px solid #E4E7EB; border-top-color:#2F5BD0"></div>
+          </div>
+          <h1 style="margin:0 0 11px; font-size:23px; font-weight:600; letter-spacing:-0.025em; text-wrap:pretty">Premier crawl de atelierducuir.com en cours</h1>
+          <p style="margin:0 0 28px; font-size:14px; line-height:1.6; color:#667080; text-wrap:pretty">Nous parcourons vos pages une à une. Comptez environ quatre minutes pour 128 pages. Vous pouvez fermer cette page, l'email arrivera à la fin.</p>
+          <div style="background:#fff; border:1px solid #E4E7EB; border-radius:12px; padding:22px 24px 24px; text-align:left">
+            <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:11px">
+              <span style="font-size:13px; font-weight:500">64 pages sur 128</span>
+              <span style="font-family:'IBM Plex Mono',monospace; font-size:12px; color:#7B8492">≈ 2 min restantes</span>
+            </div>
+            <div style="height:6px; border-radius:3px; background:#EDF0F3; overflow:hidden; margin-bottom:20px">
+              <div style="height:100%; border-radius:3px; width:50%; background:#2F5BD0"></div>
+            </div>
+            <sc-for list="{{ crawlLog }}" as="clg" hint-placeholder-count="4">
+              <div style="display:flex; gap:12px; padding:7px 0; align-items:baseline">
+                <span style="font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:#9AA3B0; width:44px; flex:0 0 44px">{{ clg.t }}</span>
+                <span style="font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:#3A4250; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap">{{ clg.path }}</span>
+                <span style="font-size:11.5px; color:{{ clg.color }}">{{ clg.result }}</span>
+              </div>
+            </sc-for>
+          </div>
+          <button onClick="{{ goOverview }}" style="margin-top:20px; padding:0; border:0; background:transparent; font:inherit; font-size:13px; color:#667080; cursor:pointer" style-hover="color:#16191D">Revenir au tableau de bord</button>
+        </div>
+      </div>
+    </sc-if>
+
+  </main>
+</div>
+</sc-if>
+
+<!-- ══ Site vitrine ══ -->
+<sc-if value="{{ isLanding }}" hint-placeholder-val="{{ false }}">
+  <div style="width:100%; min-width:1180px; font-family:'Instrument Sans',Helvetica,Arial,sans-serif; color:#16191D; background:#fff; -webkit-font-smoothing:antialiased">
+
+    <header style="position:sticky; top:0; z-index:5; background:rgba(255,255,255,0.92); backdrop-filter:blur(8px); border-bottom:1px solid #EDF0F3">
+      <div style="max-width:1160px; margin:0 auto; padding:16px 40px; display:flex; align-items:center; gap:34px">
+        <div style="display:flex; align-items:center; gap:10px">
+          <div style="width:26px; height:26px; border-radius:7px; background:#2F5BD0; display:flex; align-items:center; justify-content:center; color:#fff; font-size:12px; font-weight:700; letter-spacing:-0.03em">A</div>
+          <span style="font-size:15px; font-weight:600; letter-spacing:-0.015em">A11yWatch<span style="color:#9AA3B0"> FR</span></span>
+        </div>
+        <nav style="display:flex; gap:24px; flex:1">
+          <sc-for list="{{ marketingNav }}" as="m" hint-placeholder-count="4">
+            <span style="font-size:13.5px; color:#3A4250; cursor:pointer; white-space:nowrap" style-hover="color:#2F5BD0">{{ m }}</span>
+          </sc-for>
+        </nav>
+        <button onClick="{{ goOverview }}" style="padding:8px 14px; border:1px solid #D5DAE1; border-radius:8px; background:#fff; font:inherit; font-size:13px; color:#3A4250; cursor:pointer; white-space:nowrap" style-hover="background:#F4F6F8">Se connecter</button>
+        <button onClick="{{ goOverview }}" style="padding:8px 15px; border:1px solid #2F5BD0; border-radius:8px; background:#2F5BD0; font:inherit; font-size:13px; font-weight:500; color:#fff; cursor:pointer; white-space:nowrap" style-hover="background:#22459C">Demander une démo</button>
+      </div>
+    </header>
+
+    <section style="max-width:1160px; margin:0 auto; padding:74px 40px 60px">
+      <div style="max-width:760px">
+        <div style="display:inline-flex; align-items:center; gap:9px; padding:5px 12px; border:1px solid #E4E7EB; border-radius:20px; font-size:12px; color:#3A4250; margin-bottom:26px">
+          <span style="width:6px; height:6px; border-radius:50%; background:#BE3A2F"></span>
+          Premiers contrôles DGCCRF annoncés pour janvier 2026
+        </div>
+        <h1 style="margin:0 0 20px; font-size:52px; line-height:1.06; font-weight:600; letter-spacing:-0.038em; text-wrap:pretty">La conformité RGAA se vérifie à chaque déploiement, pas une fois par an.</h1>
+        <p style="margin:0 0 30px; font-size:17px; line-height:1.6; color:#4A5361; max-width:640px; text-wrap:pretty">A11yWatch FR surveille en continu les pages critiques de votre site e-commerce, détecte les régressions dès la mise en production et prépare les documents exigés par l'European Accessibility Act. Nous ne modifions pas votre site.</p>
+        <div style="display:flex; gap:11px; align-items:center; flex-wrap:wrap">
+          <button onClick="{{ goOverview }}" style="padding:12px 20px; border:1px solid #2F5BD0; border-radius:9px; background:#2F5BD0; font:inherit; font-size:14px; font-weight:500; color:#fff; cursor:pointer" style-hover="background:#22459C">Analyser mon site gratuitement</button>
+          <button style="padding:12px 20px; border:1px solid #D5DAE1; border-radius:9px; background:#fff; font:inherit; font-size:14px; color:#3A4250; cursor:pointer" style-hover="background:#F4F6F8">Voir un rapport type</button>
+          <span style="font-size:12.5px; color:#7B8492">Sans engagement · résultats en 4 minutes</span>
+        </div>
+      </div>
+
+      <div style="margin-top:52px; border:1px solid #E4E7EB; border-radius:14px; overflow:hidden; background:#FAFBFC">
+        <div style="height:34px; border-bottom:1px solid #E4E7EB; background:#fff; display:flex; align-items:center; padding:0 14px; gap:6px">
+          <div style="width:9px; height:9px; border-radius:50%; background:#E4E7EB"></div>
+          <div style="width:9px; height:9px; border-radius:50%; background:#E4E7EB"></div>
+          <div style="width:9px; height:9px; border-radius:50%; background:#E4E7EB"></div>
+        </div>
+        <div style="height:340px; display:flex; align-items:center; justify-content:center; background-image:repeating-linear-gradient(135deg, #F1F3F6 0px, #F1F3F6 10px, #FAFBFC 10px, #FAFBFC 20px)">
+          <span style="font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:#7B8492; background:#fff; padding:7px 13px; border:1px solid #E4E7EB; border-radius:6px">capture — tableau de bord de conformité</span>
+        </div>
+      </div>
+    </section>
+
+    <section style="border-top:1px solid #EDF0F3; border-bottom:1px solid #EDF0F3; background:#FAFBFC">
+      <div style="max-width:1160px; margin:0 auto; padding:40px; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:34px">
+        <sc-for list="{{ stats }}" as="s2" hint-placeholder-count="4">
+          <div>
+            <div style="font-size:34px; font-weight:600; letter-spacing:-0.035em; line-height:1">{{ s2.figure }}</div>
+            <div style="font-size:13px; color:#3A4250; margin-top:9px; line-height:1.5; text-wrap:pretty">{{ s2.label }}</div>
+            <div style="font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:#9AA3B0; margin-top:7px">{{ s2.source }}</div>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <section style="max-width:1160px; margin:0 auto; padding:74px 40px 20px">
+      <h2 style="margin:0 0 10px; font-size:32px; font-weight:600; letter-spacing:-0.03em">Quatre fonctions, un seul objectif</h2>
+      <p style="margin:0 0 38px; font-size:15.5px; color:#4A5361; max-width:620px; line-height:1.6">Savoir où vous en êtes, à tout moment, et pouvoir le prouver.</p>
+      <div style="display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px">
+        <sc-for list="{{ features }}" as="ft" hint-placeholder-count="4">
+          <div style="border:1px solid #E4E7EB; border-radius:13px; padding:26px 28px 28px">
+            <div style="font-family:'IBM Plex Mono',monospace; font-size:10.5px; letter-spacing:0.08em; color:#2F5BD0">{{ ft.tag }}</div>
+            <h3 style="margin:13px 0 9px; font-size:19px; font-weight:600; letter-spacing:-0.02em; text-wrap:pretty">{{ ft.title }}</h3>
+            <p style="margin:0; font-size:14px; line-height:1.6; color:#4A5361; text-wrap:pretty">{{ ft.body }}</p>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <section style="max-width:1160px; margin:0 auto; padding:56px 40px">
+      <div style="background:#12161C; border-radius:16px; padding:52px 56px; color:#C7CDD6">
+        <div style="font-family:'IBM Plex Mono',monospace; font-size:10.5px; letter-spacing:0.08em; color:#7C8798; margin-bottom:18px">POSITIONNEMENT</div>
+        <h2 style="margin:0 0 18px; font-size:32px; font-weight:600; letter-spacing:-0.03em; color:#fff; max-width:720px; line-height:1.18; text-wrap:pretty">Les widgets de surcouche ne rendent pas un site conforme.</h2>
+        <p style="margin:0 0 34px; font-size:15.5px; line-height:1.65; color:#9AA4B2; max-width:700px; text-wrap:pretty">Nous ne vendons pas d'overlay. Nous mesurons l'état réel de votre site et documentons ce qui reste à corriger. C'est la seule approche reconnue par les autorités.</p>
+        <div style="display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px">
+          <sc-for list="{{ quotes }}" as="q" hint-placeholder-count="3">
+            <div style="border:1px solid #262D38; border-radius:11px; padding:22px 22px 20px; background:#171C24">
+              <p style="margin:0 0 14px; font-size:13.5px; line-height:1.6; color:#C7CDD6; text-wrap:pretty">{{ q.text }}</p>
+              <div style="font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:#7C8798">{{ q.source }}</div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+
+    <section style="max-width:1160px; margin:0 auto; padding:20px 40px 74px">
+      <h2 style="margin:0 0 10px; font-size:32px; font-weight:600; letter-spacing:-0.03em">Tarifs</h2>
+      <p style="margin:0 0 38px; font-size:15.5px; color:#4A5361; line-height:1.6">Un audit manuel coûte 2 000 à 5 000 € HT et devient obsolète à la mise en production suivante.</p>
+      <div style="display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; align-items:start">
+        <sc-for list="{{ plans }}" as="pl" hint-placeholder-count="3">
+          <div style="{{ pl.cardStyle }}">
+            <div style="font-size:14px; font-weight:600; letter-spacing:-0.01em">{{ pl.name }}</div>
+            <div style="display:flex; align-items:baseline; gap:6px; margin:15px 0 5px">
+              <span style="font-size:36px; font-weight:600; letter-spacing:-0.035em; line-height:1">{{ pl.price }}</span>
+              <span style="font-size:13px; color:#7B8492">{{ pl.unit }}</span>
+            </div>
+            <div style="font-size:12.5px; color:#7B8492; margin-bottom:20px">{{ pl.audience }}</div>
+            <div style="display:flex; flex-direction:column; gap:9px; padding-top:18px; border-top:1px solid #EDF0F3">
+              <sc-for list="{{ pl.features }}" as="pf" hint-placeholder-count="4">
+                <div style="font-size:13px; color:#3A4250; line-height:1.45">{{ pf }}</div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <footer style="border-top:1px solid #EDF0F3; background:#FAFBFC">
+      <div style="max-width:1160px; margin:0 auto; padding:44px 40px; display:flex; align-items:center; justify-content:space-between; gap:30px; flex-wrap:wrap">
+        <div>
+          <div style="font-size:19px; font-weight:600; letter-spacing:-0.02em; margin-bottom:6px">Où en est votre site aujourd'hui ?</div>
+          <div style="font-size:13.5px; color:#667080">Première analyse gratuite sur vos 20 pages les plus visitées.</div>
+        </div>
+        <button onClick="{{ goOverview }}" style="padding:12px 20px; border:1px solid #2F5BD0; border-radius:9px; background:#2F5BD0; font:inherit; font-size:14px; font-weight:500; color:#fff; cursor:pointer" style-hover="background:#22459C">Lancer l'analyse</button>
+      </div>
+      <div style="border-top:1px solid #EDF0F3">
+        <div style="max-width:1160px; margin:0 auto; padding:20px 40px; display:flex; justify-content:space-between; gap:20px; font-size:12px; color:#9AA3B0; flex-wrap:wrap">
+          <span>A11yWatch FR — RGAA 4.1 · EN 301 549 · European Accessibility Act</span>
+          <span>Mentions légales · Déclaration d'accessibilité · Contact</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;showAntiOverlayBanner&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Contenu&quot;},&quot;demoScope&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Agence&quot;,&quot;PME — multi-site&quot;,&quot;PME — un site&quot;],&quot;default&quot;:&quot;Agence&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Périmètre de démo&quot;},&quot;dataState&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Données&quot;,&quot;Chargement&quot;,&quot;Premier crawl&quot;,&quot;Échec réseau&quot;],&quot;default&quot;:&quot;Données&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;États&quot;}}">
+class Component extends DCLogic {
+  state = { screen: "overview", criticalOnly: false, freq: "Toutes les 6 h" };
+
+  go(s) { return () => this.setState({ screen: s }); }
+
+  renderVals() {
+    const p = this.props;
+    const showBanner = p.showAntiOverlayBanner ?? true;
+    const scope = p.demoScope ?? "Agence";
+    const isAgency = scope === "Agence";
+    const isMono = scope === "PME — un site";
+    const dataState = p.dataState ?? "Données";
+    const isLoading = dataState === "Chargement";
+    const isBlank = dataState === "Premier crawl";
+    const isError = dataState === "Échec réseau";
+    let screen = this.state.screen;
+    if (!isAgency && screen === "portfolio") screen = "overview";
+
+    const navBase = "display:flex; align-items:center; gap:8px; width:100%; padding:8px 12px; border:0; border-radius:8px; font:inherit; font-size:13px; text-align:left; cursor:pointer; letter-spacing:-0.005em;";
+    const mkNav = (id, label, badge) => ({
+      label, badge: badge || false, go: this.go(id),
+      style: navBase + (screen === id
+        ? "background:#222A35; color:#fff; font-weight:500;"
+        : "background:transparent; color:#9AA4B2; font-weight:400;")
+    });
+
+    const sc = (n) => n >= 75 ? "#1F7A4D" : n >= 60 ? "#C08A14" : "#BE3A2F";
+    const dc = (d) => d.startsWith("+") ? "#1F7A4D" : d.startsWith("−") ? "#BE3A2F" : "#9AA3B0";
+
+    const agencySites = [
+      ["Nova Optique", "nova-optique.fr", 84, "+1", 0, 6, "il y a 1 h"],
+      ["Papeterie Lumen", "papeterie-lumen.fr", 79, "0", 1, 8, "hier, 22:10"],
+      ["Maison Verte", "maison-verte.fr", 72, "+4", 3, 11, "il y a 2 h"],
+      ["Atelier du Cuir", "atelierducuir.com", 58, "−6", 9, 21, "il y a 5 h"],
+      ["Bricolo Direct", "bricolo-direct.fr", 46, "−2", 14, 33, "il y a 9 h"]
+    ];
+    const monoSite = [["Atelier du Cuir", "atelierducuir.com", 58, "−6", 9, 21, "il y a 5 h"]];
+    const pmeSites = monoSite.concat([
+      ["Boutique pro", "boutique-pro.atelierducuir.com", 71, "+2", 1, 9, "il y a 5 h"],
+      ["Espace SAV", "sav.atelierducuir.com", 64, "0", 2, 7, "hier, 21:40"]
+    ]);
+    const rawSites = isAgency ? agencySites : isMono ? monoSite : pmeSites;
+    const sites = (isBlank || isLoading ? [] : rawSites).map(([name, url, score, delta, critical, serious, lastCrawl]) => ({
+      name, url, score, delta, critical, serious, lastCrawl,
+      scoreColor: sc(score), deltaColor: dc(delta), barWidth: score + "%",
+      critColor: critical > 0 ? "#BE3A2F" : "#9AA3B0",
+      go: this.go("issues")
+    }));
+
+    const allIssues = [
+      ["Critique", "1.1", "Images porteuses d'information sans alternative textuelle", "34 visuels produit du tunnel d'achat n'ont pas d'attribut alt exploitable. Le lecteur d'écran annonce le nom de fichier.", "image-alt", "Tunnel d'achat", 34, 12, "≈ 4 h"],
+      ["Critique", "11.1", "Champs de formulaire sans étiquette associée", "Les champs de l'étape Paiement utilisent un placeholder à la place d'un label.", "label", "Paiement", 18, 6, "≈ 3 h"],
+      ["Critique", "7.1", "Sélecteur de taille non utilisable au clavier", "Le composant custom n'expose ni rôle ni gestion des touches fléchées.", "aria-required-attr", "Fiche produit", 5, 5, "≈ 1 j"],
+      ["Majeure", "3.2", "Contraste insuffisant du texte (2,9:1)", "Texte gris #9AA sur fond blanc, sous le seuil de 4,5:1 exigé.", "color-contrast", "Global", 96, 41, "≈ 2 h"],
+      ["Majeure", "12.6", "Zones de regroupement non atteignables", "Aucun lien d'évitement ni repère ARIA sur l'en-tête et la navigation.", "region", "Global", 128, 128, "≈ 3 h"],
+      ["Mineure", "8.9", "Balises utilisées à des fins de présentation", "Éléments <b> et <i> employés pour la mise en forme dans les descriptions.", "presentation-role-conflict", "Catalogue", 22, 14, "≈ 1 h"]
+    ];
+    const sevStyle = { "Critique": ["#FBEAE8", "#9E2E24"], "Majeure": ["#FDF3DF", "#8A6410"], "Mineure": ["#F1F3F6", "#5A6472"] };
+    const mode = this.state.filterMode || "all";
+    const issues = allIssues
+      .filter(r => mode === "all" || (mode === "critical" && r[0] === "Critique"))
+      .map(([severity, criterion, title, detail, rule, area, occurrences, pages, effort]) => ({
+        severity, criterion: "RGAA " + criterion, title, detail, rule, area, occurrences, pages, effort,
+        sevBg: sevStyle[severity][0], sevFg: sevStyle[severity][1]
+      }));
+
+    const tabStyle = (on) => "padding:11px 0; font-size:13px; letter-spacing:-0.005em; border-bottom:2px solid " +
+      (on ? "#16191D; color:#16191D; font-weight:500;" : "transparent; color:#7B8492;");
+
+    return {
+      showBanner,
+      accountLabel: isAgency ? "Agence · 5 clients" : isMono ? "Atelier du Cuir · 1 site" : "Atelier du Cuir · 3 sites",
+      accountType: isAgency ? "Agence" : "PME",
+      siteCount: rawSites.length,
+      overviewSub: isLoading
+        ? "Récupération du dernier relevé…"
+        : isBlank
+          ? "Aucun crawl terminé — le premier passage démarre après validation du périmètre"
+          : isError
+            ? "Relevé indisponible — affichage du dernier crawl réussi (hier, 22:10)"
+            : isMono
+              ? "Surveillance continue de atelierducuir.com — dernier passage il y a 5 h"
+              : "Surveillance continue de " + rawSites.length + " sites — dernier passage complet il y a 1 h",
+      isMono,
+      isLoading,
+      isBlank,
+      isError,
+      hasSiteData: !isLoading && !isBlank,
+      notLoading: !isLoading,
+      skeleton: [{}, {}, {}, {}],
+      retry: () => this.forceUpdate(),
+      sites,
+      isApp: screen !== "landing",
+      isLanding: screen === "landing",
+      isAddSite: screen === "addsite",
+      goLanding: this.go("landing"),
+      goOverview: this.go("overview"),
+      goAddSite: this.go("addsite"),
+      goIssues: this.go("issues"),
+      goDocs: this.go("docs"),
+      goAlerts: this.go("alerts"),
+      goCrawling: this.go("crawling"),
+      isPortfolio: screen === "portfolio",
+      isReport: screen === "report",
+      isEmail: screen === "email",
+      isCrawls: screen === "crawls",
+      isCrawling: screen === "crawling",
+
+      clients: [
+        ["Nova Optique", "1 site · 37 pages", 84, "+1", 0, "Audit manuel le 14 sept.", "ok", "SUIVI"],
+        ["Papeterie Lumen", "2 sites · 91 pages", 79, "0", 1, "Déclaration à renouveler", "warn", "SUIVI"],
+        ["Maison Verte", "1 site · 42 pages", 72, "+4", 3, "Remédiation en cours", "warn", "CHANTIER"],
+        ["Atelier du Cuir", "3 sites · 264 pages", 58, "−6", 9, "Échéance contractuelle J-12", "bad", "ALERTE"],
+        ["Bricolo Direct", "5 sites · 608 pages", 46, "−2", 14, "Aucune déclaration publiée", "bad", "ALERTE"]
+      ].map(([name, sites, score, delta, critical, due, tone, state]) => ({
+        name, sites, score, delta, critical, due,
+        scoreColor: sc(score), deltaColor: dc(delta), barWidth: score + "%",
+        dueColor: tone === "bad" ? "#BE3A2F" : tone === "warn" ? "#8A6410" : "#1F7A4D",
+        bg: tone === "bad" ? "#FBEAE8" : tone === "warn" ? "#FDF3DF" : "#E7F3EC",
+        fg: tone === "bad" ? "#9E2E24" : tone === "warn" ? "#8A6410" : "#1B6440",
+        state
+      })),
+
+      reportKpis: [
+        { label: "Conformité", value: "58 %", color: "#C08A14" },
+        { label: "Évolution", value: "−6 pts", color: "#BE3A2F" },
+        { label: "Pages analysées", value: "128", color: "#16191D" },
+        { label: "NC critiques", value: "9", color: "#BE3A2F" }
+      ],
+      reportRows: [
+        { crit: "1.1", title: "Images porteuses d'information sans alternative textuelle", occ: 34, pages: 12 },
+        { crit: "11.1", title: "Champs de formulaire sans étiquette associée", occ: 18, pages: 6 },
+        { crit: "7.1", title: "Sélecteur de taille non utilisable au clavier", occ: 5, pages: 5 },
+        { crit: "12.6", title: "Zones de regroupement non atteignables", occ: 128, pages: 128 },
+        { crit: "3.2", title: "Contraste insuffisant du texte (2,9:1)", occ: 96, pages: 41 }
+      ],
+      emailRows: [
+        { crit: "RGAA 1.1", title: "Images produit sans alternative textuelle", occ: "34" },
+        { crit: "RGAA 11.1", title: "Champs de paiement sans étiquette", occ: "18" },
+        { crit: "RGAA 7.1", title: "Sélecteur de taille non utilisable au clavier", occ: "5" }
+      ],
+
+      crawlStates: [
+        { site: "bricolo-direct.fr", state: "EN COURS", tone: "run", detail: "412 pages sur 608 analysées.", when: "démarré il y a 6 min", progress: "68%", showBar: true, action: "" },
+        { site: "maison-verte.fr", state: "PARTIEL", tone: "warn", detail: "14 pages n'ont pas répondu sous 30 secondes. Le score est calculé sur 28 pages au lieu de 42.", when: "il y a 2 h", progress: "", showBar: false, action: "Relancer" },
+        { site: "boutique-pro.atelierducuir.com", state: "BLOQUÉ", tone: "bad", detail: "Le robots.txt interdit l'exploration de /commande/. Ajoutez notre user-agent aux règles autorisées.", when: "il y a 3 h", progress: "", showBar: false, action: "Voir la procédure" },
+        { site: "espace-client.papeterie-lumen.fr", state: "AUTHENTIFICATION", tone: "bad", detail: "Les pages derrière connexion renvoient une redirection. Fournissez un compte de test dédié.", when: "hier", progress: "", showBar: false, action: "Configurer" },
+        { site: "bricolo-direct.fr", state: "QUOTA DÉPASSÉ", tone: "bad", detail: "42 pages au-delà de la limite du plan Continu ne sont plus surveillées depuis le 19 août.", when: "19 août", progress: "", showBar: false, action: "Augmenter" }
+      ].map(c => ({
+        ...c,
+        accent: c.tone === "bad" ? "#BE3A2F" : c.tone === "warn" ? "#C08A14" : "#2F5BD0",
+        bg: c.tone === "bad" ? "#FBEAE8" : c.tone === "warn" ? "#FDF3DF" : "#EEF3FD",
+        fg: c.tone === "bad" ? "#9E2E24" : c.tone === "warn" ? "#8A6410" : "#22459C"
+      })),
+
+      crawlLog: [
+        { t: "00:41", path: "/commande/paiement", result: "3 critiques", color: "#BE3A2F" },
+        { t: "00:38", path: "/commande/livraison", result: "1 majeure", color: "#8A6410" },
+        { t: "00:34", path: "/panier", result: "2 critiques", color: "#BE3A2F" },
+        { t: "00:29", path: "/produit/sac-week-end-cuir-graine", result: "conforme", color: "#1F7A4D" },
+        { t: "00:24", path: "/", result: "1 majeure", color: "#8A6410" }
+      ],
+
+
+      steps: [
+        { n: "1", label: "Périmètre du crawl", active: true },
+        { n: "2", label: "Fréquence et alertes", active: false },
+        { n: "3", label: "Intégration CI/CD", active: false }
+      ].map((s, idx) => ({
+        n: s.n, label: s.label,
+        numColor: s.active ? "#2F5BD0" : "#9AA3B0",
+        style: "flex:1; padding:15px 20px; " +
+          (idx > 0 ? "border-left:1px solid #EDF0F3; " : "") +
+          (s.active ? "background:#fff; box-shadow:inset 0 -2px 0 #2F5BD0;" : "background:#FAFBFC; color:#7B8492;")
+      })),
+
+      keyPages: [
+        { path: "/", note: "Accueil", on: true },
+        { path: "/panier", note: "Tunnel d'achat", on: true },
+        { path: "/commande/livraison", note: "Tunnel d'achat", on: true },
+        { path: "/commande/paiement", note: "Tunnel d'achat", on: true },
+        { path: "/produit/*", note: "Gabarit — 84 pages", on: true },
+        { path: "/blog/*", note: "Gabarit — 31 pages", on: false }
+      ].map(p => ({
+        path: p.path, note: p.note,
+        boxBg: p.on ? "#2F5BD0" : "#fff",
+        boxBorder: p.on ? "#2F5BD0" : "#C9D0DA"
+      })),
+
+      frequencies: ["Toutes les 6 h", "Quotidien", "Hebdomadaire", "À chaque déploiement"].map(f => ({
+        label: f,
+        pick: () => this.setState({ freq: f }),
+        style: "padding:8px 13px; border-radius:8px; font:inherit; font-size:12.5px; cursor:pointer; " +
+          (this.state.freq === f
+            ? "border:1px solid #2F5BD0; background:#EEF3FD; color:#22459C; font-weight:500;"
+            : "border:1px solid #D5DAE1; background:#fff; color:#3A4250;")
+      })),
+
+      checks: [
+        { n: "106", text: "critères RGAA 4.1, dont la part automatisable via axe-core" },
+        { n: "6 h", text: "crawl headless Playwright sur l'ensemble du périmètre" },
+        { n: "CI", text: "contrôle des pages clés à chaque build, blocage sur régression" },
+        { n: "PDF", text: "déclaration d'accessibilité et schéma pluriannuel régénérés" }
+      ],
+
+      marketingNav: ["Fonctionnement", "Obligations légales", "Tarifs", "Ressources"],
+
+      stats: [
+        { figure: "50 000 €", label: "Sanction maximale par service non conforme", source: "European Accessibility Act" },
+        { figure: "0,45 %", label: "18 sites totalement accessibles sur 3 993 audités", source: "Fédération des Aveugles de France, 2024" },
+        { figure: "< 50 %", label: "des critères respectés par les sites e-commerce français", source: "Févad, via EcommerceMag" },
+        { figure: "2 000-5 000 €", label: "Coût d'un audit manuel, obsolète dès la mise à jour suivante", source: "Fourchette DINUM" }
+      ],
+
+      features: [
+        { tag: "SURVEILLANCE", title: "Crawl périodique de vos pages clés", body: "Navigation headless sur l'ensemble du périmètre que vous définissez, toutes les six heures. Les gabarits produit et catégorie sont échantillonnés automatiquement." },
+        { tag: "RÉGRESSIONS", title: "Un contrôle à chaque mise en production", body: "Un webhook branché sur votre pipeline vérifie les pages critiques avant publication. Le build échoue si une non-conformité critique apparaît." },
+        { tag: "PRIORISATION", title: "Les corrections classées par impact réel", body: "Chaque non-conformité est rattachée à son critère RGAA, au nombre de pages touchées et à une estimation d'effort. Vos développeurs savent par où commencer." },
+        { tag: "DOCUMENTATION", title: "Déclaration et schéma pluriannuel générés", body: "Les documents exigés par la réglementation sont pré-remplis à partir des relevés et mis à jour à chaque crawl. Il reste à les faire valider par un audit humain." }
+      ],
+
+      quotes: [
+        { text: "« Ces outils ne permettent en aucun cas de rendre un site accessible ni de respecter la législation française en vigueur. »", source: "DINUM · 18 déc. 2023, réaffirmé le 3 avril 2025" },
+        { text: "« Overlays, or any other tools which do not ensure the website itself meets the detailed criteria of the standard, are not an appropriate solution. »", source: "Commission européenne · 21 février 2025" },
+        { text: "1 000 000 $ d'amende infligés à accessiBe pour des allégations de conformité jugées « false, misleading, or unsubstantiated ».", source: "FTC · ordonnance finale, avril 2025" }
+      ],
+
+      plans: [
+        { name: "Essentiel", price: "79 €", unit: "/ mois", audience: "1 site, jusqu'à 100 pages", featured: false, features: ["Crawl quotidien", "Tableau de bord des non-conformités", "Alertes email", "Déclaration d'accessibilité"] },
+        { name: "Continu", price: "199 €", unit: "/ mois", audience: "3 sites, jusqu'à 1 000 pages", featured: true, features: ["Crawl toutes les 6 h", "Webhook CI/CD et blocage de build", "Schéma pluriannuel", "Historique et export PDF", "Support sous 24 h"] },
+        { name: "Agence", price: "Sur devis", unit: "", audience: "Portefeuille multi-clients", featured: false, features: ["Sites illimités", "Espaces clients séparés", "Rapports en marque blanche", "Accès API", "Accompagnement audit"] }
+      ].map(p => ({
+        ...p,
+        cardStyle: "border-radius:13px; padding:26px 28px 28px; " +
+          (p.featured
+            ? "border:1px solid #2F5BD0; box-shadow:0 1px 3px rgba(47,91,208,0.12);"
+            : "border:1px solid #E4E7EB;")
+      })),
+
+      isOverview: screen === "overview",
+      isIssues: screen === "issues",
+      isDeploys: screen === "deploys",
+      isDocs: screen === "docs",
+      isAlerts: screen === "alerts",
+
+      nav: [
+        mkNav("overview", isMono ? "Mon site" : "Vue d'ensemble"),
+        isAgency ? mkNav("portfolio", "Portefeuille clients") : null,
+        mkNav("issues", "Non-conformités", isBlank || isLoading ? false : isAgency ? "27" : isMono ? "9" : "12"),
+        mkNav("deploys", "Déploiements"),
+        mkNav("docs", "Documents"),
+        mkNav("alerts", "Alertes", isBlank || isLoading ? false : isAgency ? "4" : "2"),
+        isMono ? null : mkNav("crawls", "État des crawls", isAgency ? "3" : "1")
+      ].filter(Boolean),
+
+      kpis: isBlank ? [
+        { label: "Conformité moyenne", value: "—", delta: "", deltaColor: "#9AA3B0", note: "disponible après le premier crawl" },
+        { label: "Non-conformités critiques", value: "—", delta: "", deltaColor: "#9AA3B0", note: "aucun relevé" },
+        { label: "Pages surveillées", value: "0", delta: "", deltaColor: "#9AA3B0", note: "périmètre à valider" },
+        { label: "Sites sans déclaration", value: isAgency ? "5" : String(rawSites.length), delta: "", deltaColor: "#9AA3B0", note: "obligation depuis juin 2025" }
+      ] : isAgency ? [
+        { label: "Conformité moyenne", value: "68", delta: "−1", deltaColor: "#BE3A2F", note: "sur les critères automatisables" },
+        { label: "Non-conformités critiques", value: "27", delta: "+9", deltaColor: "#BE3A2F", note: "dont 9 apparues cette semaine" },
+        { label: "Pages surveillées", value: "527", delta: "+12", deltaColor: "#9AA3B0", note: "crawl Playwright toutes les 6 h" },
+        { label: "Sites sans déclaration", value: "3", delta: "", deltaColor: "#9AA3B0", note: "obligation depuis juin 2025" }
+      ] : isMono ? [
+        { label: "Conformité", value: "58", delta: "−6", deltaColor: "#BE3A2F", note: "sur les critères automatisables" },
+        { label: "Non-conformités critiques", value: "9", delta: "+9", deltaColor: "#BE3A2F", note: "toutes apparues au déploiement #482" },
+        { label: "Pages surveillées", value: "128", delta: "+4", deltaColor: "#9AA3B0", note: "crawl Playwright toutes les 6 h" },
+        { label: "Quota du plan", value: "128", delta: "/ 1 000", deltaColor: "#9AA3B0", note: "plan Continu — 1 site" }
+      ] : [
+        { label: "Conformité moyenne", value: "64", delta: "−2", deltaColor: "#BE3A2F", note: "moyenne des 3 domaines surveillés" },
+        { label: "Non-conformités critiques", value: "12", delta: "+9", deltaColor: "#BE3A2F", note: "dont 9 sur la boutique principale" },
+        { label: "Pages surveillées", value: "263", delta: "+4", deltaColor: "#9AA3B0", note: "crawl Playwright toutes les 6 h" },
+        { label: "Quota du plan", value: "263", delta: "/ 1 000", deltaColor: "#9AA3B0", note: "plan Continu — 3 sites" }
+      ],
+
+      obligations: [
+        { color: "#BE3A2F", title: "Déclaration d'accessibilité manquante — 3 sites", meta: "Exigible pour tout service concerné par l'EAA", color2: "" },
+        { color: "#C08A14", title: "Schéma pluriannuel à publier", meta: "Atelier du Cuir · Bricolo Direct" },
+        { color: "#C08A14", title: "Premiers contrôles DGCCRF annoncés", meta: "Janvier 2026 · rubrique dédiée sur SignalConso" },
+        { color: "#1F7A4D", title: "Audit manuel planifié", meta: "Nova Optique · 14 septembre" }
+      ],
+
+      activity: [
+        { time: "09:42", text: "Régression détectée sur atelierducuir.com au déploiement #482 — 9 non-conformités critiques" },
+        { time: "08:15", text: "Crawl terminé sur nova-optique.fr — 37 pages, aucune régression" },
+        { time: "hier", text: "Brouillon de déclaration généré pour maison-verte.fr" },
+        { time: "hier", text: "Correction confirmée : contrastes du menu principal sur papeterie-lumen.fr" }
+      ],
+
+      severities: [
+        { label: "critiques", count: 9, color: "#BE3A2F" },
+        { label: "majeures", count: 21, color: "#C08A14" },
+        { label: "mineures", count: 14, color: "#C9D0DA" }
+      ],
+      tabs: [
+        { label: "Non-conformités", style: tabStyle(true) },
+        { label: "Pages", style: tabStyle(false) },
+        { label: "Historique", style: tabStyle(false) },
+        { label: "Réglages du crawl", style: tabStyle(false) }
+      ],
+      issues,
+      hasIssues: issues.length > 0,
+      noIssues: issues.length === 0,
+      issueCountLabel: issues.length + (issues.length > 1 ? " non-conformités" : " non-conformité"),
+      filters: [
+        { id: "all", label: "Toutes" },
+        { id: "critical", label: "Critiques uniquement" },
+        { id: "fixed", label: "Corrigées ce mois" }
+      ].map(f => ({
+        label: f.label,
+        pick: () => this.setState({ filterMode: f.id }),
+        style: "padding:7px 13px; border-radius:7px; font:inherit; font-size:12.5px; cursor:pointer; white-space:nowrap; " +
+          (mode === f.id
+            ? "border:1px solid #16191D; background:#16191D; color:#fff;"
+            : "border:1px solid #D5DAE1; background:#fff; color:#3A4250;")
+      })),
+      resetFilter: () => this.setState({ filterMode: "all" }),
+
+      deploys: [
+        { id: "#482", sha: "a3f19c2", branch: "main", status: "Bloqué — régression critique", summary: "9 nouvelles non-conformités sur le tunnel d'achat après refonte de la galerie produit", delta: "−6", deltaColor: "#BE3A2F", when: "il y a 5 h", duration: "3 min 12 s", accent: "#BE3A2F" },
+        { id: "#481", sha: "77bc104", branch: "main", status: "Succès", summary: "Aucune régression sur les 24 pages critiques", delta: "+2", deltaColor: "#1F7A4D", when: "hier, 17:04", duration: "2 min 48 s", accent: "#1F7A4D" },
+        { id: "#480", sha: "1e9d0aa", branch: "release/paiement", status: "Avertissement", summary: "2 non-conformités majeures introduites sur l'étape de livraison", delta: "−1", deltaColor: "#C08A14", when: "18 août", duration: "3 min 01 s", accent: "#C08A14" },
+        { id: "#479", sha: "c04ab38", branch: "main", status: "Succès", summary: "Correction des étiquettes de formulaire du compte client", delta: "+5", deltaColor: "#1F7A4D", when: "16 août", duration: "2 min 39 s", accent: "#1F7A4D" }
+      ],
+
+      docs: [
+        { title: "Déclaration d'accessibilité", state: "BROUILLON", bg: "#FDF3DF", fg: "#8A6410", meta: "Atelier du Cuir · mise à jour automatique à chaque crawl", go: this.go("docs") },
+        { title: "Schéma pluriannuel 2026-2028", state: "À RÉDIGER", bg: "#FBEAE8", fg: "#9E2E24", meta: "Trame pré-remplie à partir des non-conformités ouvertes", go: this.go("docs") },
+        { title: "Rapport de conformité mensuel", state: "PUBLIÉ", bg: "#E7F3EC", fg: "#1B6440", meta: "Août 2026 · PDF, 14 pages — ouvrir l'aperçu", go: this.go("report") }
+      ],
+
+      declaration: [
+        { h: "État de conformité", p: "Le site atelierducuir.com est non conforme au RGAA version 4.1. Les tests automatisés relèvent 44 non-conformités réparties sur 128 pages, dont 9 critiques. Un audit manuel reste nécessaire pour établir le taux de conformité officiel." },
+        { h: "Résultats des tests", p: "Le relevé automatisé du 21 août 2026 porte sur les critères automatisables du RGAA, soit environ un tiers des 106 critères. 58 % de ces critères sont validés." },
+        { h: "Contenus non accessibles", p: "Le tunnel d'achat, le sélecteur de taille des fiches produit et les formulaires de paiement présentent des non-conformités bloquantes pour les personnes utilisant un lecteur d'écran ou naviguant au clavier." },
+        { h: "Voie de recours", p: "Si vous constatez un défaut d'accessibilité vous empêchant d'accéder à un contenu, vous pouvez nous contacter et être orienté vers le Défenseur des droits." }
+      ],
+
+      alerts: [
+        { color: "#BE3A2F", title: "Régression critique — atelierducuir.com", detail: "Déploiement #482 : 34 images produit ont perdu leur alternative textuelle. Ouvrir l'email envoyé.", when: "il y a 5 h", go: this.go("email") },
+        { color: "#BE3A2F", title: "Nouveau contenu non conforme — bricolo-direct.fr", detail: "La page « Soldes d'été » publiée ce matin contient 12 liens sans intitulé explicite.", when: "il y a 7 h", go: this.go("email") },
+        { color: "#C08A14", title: "Crawl partiel — maison-verte.fr", detail: "14 pages inaccessibles au crawler (temps de réponse > 30 s).", when: "hier", go: this.go("crawls") },
+        { color: "#C08A14", title: "Déclaration d'accessibilité de plus de 12 mois", detail: "papeterie-lumen.fr — mise à jour annuelle attendue.", when: "18 août", go: this.go("docs") },
+        { color: "#1F7A4D", title: "Régression corrigée — nova-optique.fr", detail: "Les contrastes du pied de page repassent au-dessus de 4,5:1.", when: "16 août", go: this.go("email") }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
