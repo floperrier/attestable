@@ -9,7 +9,7 @@ import { runNext } from './worker.ts'
  * the web application starts one of these when it records a demande.
  */
 const url = process.env.DATABASE_URL
-if (url === undefined) {
+if (!url) {
   console.error('DATABASE_URL manquante : le worker écrit le relevé en base.')
   process.exit(2)
 }

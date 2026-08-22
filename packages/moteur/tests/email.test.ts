@@ -90,13 +90,16 @@ test('the email goes out from alertes@attestable.fr, to the address that asked',
   })
 })
 
-test('no Resend key is silence, not a failure: a relevé is worth writing anyway', async () => {
-  vi.stubEnv('RESEND_API_KEY', undefined)
-  vi.stubEnv('APP_URL', undefined)
-  vi.spyOn(console, 'error').mockImplementation(() => {})
-  const fetched = vi.fn()
-  vi.stubGlobal('fetch', fetched)
+test.for([undefined, ''])(
+  'unconfigured Resend (%s) is silence, not a failure: a relevé is worth writing anyway',
+  async (value) => {
+    vi.stubEnv('RESEND_API_KEY', value)
+    vi.stubEnv('APP_URL', value)
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const fetched = vi.fn()
+    vi.stubGlobal('fetch', fetched)
 
-  await expect(sendSurveyEmail(stored())).resolves.toBeUndefined()
-  expect(fetched).not.toHaveBeenCalled()
-})
+    await expect(sendSurveyEmail(stored())).resolves.toBeUndefined()
+    expect(fetched).not.toHaveBeenCalled()
+  },
+)

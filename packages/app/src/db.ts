@@ -11,7 +11,8 @@ let migrated: Promise<void> | undefined
 
 export async function db(): Promise<Db> {
   const url = process.env.DATABASE_URL
-  if (url === undefined) throw new Error('DATABASE_URL manquante : le relevé vit en base.')
+  // Vide comme absente : c'est ce qu'un provisionnement interrompu laisse.
+  if (!url) throw new Error('DATABASE_URL manquante : le relevé vit en base.')
   pool ??= new Pool({ connectionString: url })
   // ponytail: one migration per process, on first access, which is enough for a
   // schema that only ever changes with the deployed code. Move it to a step of
