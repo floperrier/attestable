@@ -7,9 +7,15 @@
     "dev": "pnpm --filter @attestable/app dev",
     "worker": "pnpm --filter @attestable/moteur worker",
     "test": "pnpm -r test",
-    "typecheck": "pnpm -r typecheck"
+    "typecheck": "pnpm -r typecheck",
+    "prepare": "husky"
   },
   "engines": {
     "node": ">=22.18"
+  },
+  "devDependencies": {
+    "husky": "^9.1.7",
+    "lint-staged": "^17.3.0",
+    "prettier": "^3.9.6"
   }
 }
