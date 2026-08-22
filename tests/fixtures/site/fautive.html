@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Page fautive — Attestable</title>
+  </head>
+  <body>
+    <main>
+      <h1>Page fautive</h1>
+
+      <!-- 1.1 : image porteuse d'information sans alternative -->
+      <img
+        src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
+        width="120"
+        height="60"
+      />
+
+      <!-- 3.2 : contraste insuffisant, #999999 sur blanc, 2,85:1 -->
+      <p style="color: #999999; background: #ffffff">
+        Ce paragraphe n'atteint pas le rapport de contraste minimal.
+      </p>
+
+      <!-- 11.1 : champ de formulaire sans étiquette -->
+      <form>
+        <input type="text" name="courriel" />
+      </form>
+
+      <!-- 9.1 : hiérarchie de titres rompue, h1 puis h3 -->
+      <h3>Un titre de niveau 3 sans niveau 2 au-dessus</h3>
+      <p>Texte de la section.</p>
+    </main>
+  </body>
+</html>
