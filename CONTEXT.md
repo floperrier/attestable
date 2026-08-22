@@ -55,14 +55,14 @@ _Avoid_: attestation, certificat, mention légale
 Le document, également obligatoire, décrivant la trajectoire de mise en conformité sur plusieurs années.
 _Avoid_: feuille de route, plan d'action
 
-## Qui paie, qui est responsable
+## Acteurs
 
 **Agence** :
-Le client payant : un prestataire qui livre et maintient les sites d'organisations tierces, et qui porte le risque contractuel de leur conformité.
+Un prestataire qui livre et maintient les sites d'organisations tierces, et qui porte le risque contractuel de leur conformité.
 _Avoid_: compte, organisation, tenant, revendeur
 
 **Client** :
-L'organisation propriétaire d'un site surveillé, cliente de l'agence et jamais du produit. C'est elle qui est légalement responsable de sa déclaration.
+L'organisation propriétaire d'un site surveillé. C'est elle qui est légalement responsable de sa déclaration, qu'elle exploite le site elle-même ou qu'elle en délègue la maintenance.
 _Avoid_: utilisateur, compte, entreprise, tenant
 
 **Portefeuille** :
