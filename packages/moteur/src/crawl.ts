@@ -80,7 +80,10 @@ export async function* crawl(
 
     // Never less than what was already announced: a périmètre that shrinks as
     // the queue drains would make a progression walk backwards.
-    estimatedPages = Math.max(estimatedPages, Math.min(scope.maxPages, surveyed.size + queue.length))
+    estimatedPages = Math.max(
+      estimatedPages,
+      Math.min(scope.maxPages, surveyed.size + queue.length),
+    )
     yield { page, estimatedPages }
   }
 }

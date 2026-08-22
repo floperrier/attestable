@@ -68,7 +68,7 @@ function render(result: Survey): string {
   if (result.blockedByRobots) {
     return [
       `Relevé de ${result.startUrl}`,
-      "Relevé bloqué par robots.txt : le site interdit le crawl de cette URL. Aucune",
+      'Relevé bloqué par robots.txt : le site interdit le crawl de cette URL. Aucune',
       "page n'a été relevée, et il n'y a donc pas de score.",
     ].join('\n')
   }
@@ -86,7 +86,7 @@ function render(result: Survey): string {
   if (!conformityScore.representative) {
     lines.push(
       "Relevé partiel : le périmètre n'a pas pu être chargé en entier. Le score",
-      'ne couvre pas les pages manquantes et n\'est pas représentatif.',
+      "ne couvre pas les pages manquantes et n'est pas représentatif.",
     )
   }
   lines.push('')
@@ -103,7 +103,11 @@ function render(result: Survey): string {
     }
     lines.push(
       '',
-      sentence(result.nonConformities.length, 'non-conformité constatée', 'non-conformités constatées'),
+      sentence(
+        result.nonConformities.length,
+        'non-conformité constatée',
+        'non-conformités constatées',
+      ),
     )
   }
 

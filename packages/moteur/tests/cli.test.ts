@@ -42,7 +42,9 @@ test('the command shows the score next to the share of the référentiel it left
   const { stdout } = await run('node', [cli, 'releve', `${fixture.url}/fautive.html`])
 
   expect(stdout).toContain('Score de conformité : 73/100')
-  expect(stdout).toContain('Critères examinés : 15 sur les 106 du référentiel, soit 86 % non examinés.')
+  expect(stdout).toContain(
+    'Critères examinés : 15 sur les 106 du référentiel, soit 86 % non examinés.',
+  )
 })
 
 test('a flawless relevé is rendered as a score, never as a verdict of conformity', async () => {

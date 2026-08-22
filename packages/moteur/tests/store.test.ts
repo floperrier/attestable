@@ -95,9 +95,9 @@ test('a relevé terminé cannot be touched again', async () => {
   await expect(
     db.query('update non_conformity set occurrences = 99 where survey_id = $1', [id]),
   ).rejects.toThrow(/immuable/)
-  await expect(
-    db.query('delete from non_conformity where survey_id = $1', [id]),
-  ).rejects.toThrow(/immuable/)
+  await expect(db.query('delete from non_conformity where survey_id = $1', [id])).rejects.toThrow(
+    /immuable/,
+  )
   // Appending a constat rewrites the relevé as surely as editing one.
   await expect(
     db.query(
@@ -158,10 +158,9 @@ test('an address gets one relevé a day, and the base is what refuses the second
   expect(await requestSurvey(db, 'https://exemple.fr/', 'voisine@exemple.fr')).toBeDefined()
 
   // And it is spent for a day, not forever.
-  await db.query(
-    `update survey set requested_at = now() - interval '1 day' where email = $1`,
-    ['agence@exemple.fr'],
-  )
+  await db.query(`update survey set requested_at = now() - interval '1 day' where email = $1`, [
+    'agence@exemple.fr',
+  ])
   expect(await requestSurvey(db, 'https://exemple.fr/', 'agence@exemple.fr')).toBeDefined()
 })
 

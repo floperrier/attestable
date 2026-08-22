@@ -208,10 +208,11 @@ export async function recordProgress(
   pagesProcessed: number,
   estimatedPages: number,
 ): Promise<void> {
-  await db.query(
-    `update survey set pages_processed = $2, estimated_pages = $3 where id = $1`,
-    [id, pagesProcessed, estimatedPages],
-  )
+  await db.query(`update survey set pages_processed = $2, estimated_pages = $3 where id = $1`, [
+    id,
+    pagesProcessed,
+    estimatedPages,
+  ])
 }
 
 /**
@@ -256,10 +257,11 @@ export async function failSurvey(
   status: SurveyStatus,
   failure: string,
 ): Promise<void> {
-  await db.query(
-    `update survey set status = $2, failure = $3, finished_at = now() where id = $1`,
-    [id, status, failure],
-  )
+  await db.query(`update survey set status = $2, failure = $3, finished_at = now() where id = $1`, [
+    id,
+    status,
+    failure,
+  ])
 }
 
 /**
@@ -311,16 +313,14 @@ export async function readSurvey(db: Db, id: string): Promise<StoredSurvey | und
     partial: r.status !== 'done',
     blockedByRobots: r.status === 'blocked_by_robots',
     nonConformities: nonConformities.rows
-      .map(
-        (n): NonConformity => ({
-          criterion: n.criterion,
-          label: n.label,
-          severity: n.severity as Severity,
-          axeRule: n.axe_rule,
-          pages: n.pages,
-          occurrences: n.occurrences,
-        }),
-      )
+      .map((n): NonConformity => ({
+        criterion: n.criterion,
+        label: n.label,
+        severity: n.severity as Severity,
+        axeRule: n.axe_rule,
+        pages: n.pages,
+        occurrences: n.occurrences,
+      }))
       .sort(bySeverityThenCriterion),
   }
 }

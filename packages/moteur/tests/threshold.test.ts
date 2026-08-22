@@ -10,16 +10,14 @@ function surveyOf(...severities: Severity[]): Survey {
     pages: ['http://site.example/'],
     partial: false,
     blockedByRobots: false,
-    nonConformities: severities.map(
-      (severity, index): NonConformity => ({
-        criterion: `1.${index}`,
-        label: 'peu importe',
-        severity,
-        axeRule: 'image-alt',
-        pages: ['http://site.example/'],
-        occurrences: 1,
-      }),
-    ),
+    nonConformities: severities.map((severity, index): NonConformity => ({
+      criterion: `1.${index}`,
+      label: 'peu importe',
+      severity,
+      axeRule: 'image-alt',
+      pages: ['http://site.example/'],
+      occurrences: 1,
+    })),
   }
 }
 

@@ -71,11 +71,7 @@ test('the sitemap serves as the source of pages when the site publishes one', as
 
   // `/non-liee.html` is declared by the sitemap and by no link: reaching it
   // proves the sitemap, and not the traversal, drew the périmètre.
-  expect(paths(result.pages, sitemapSite.url)).toEqual([
-    '/',
-    '/liee.html',
-    '/non-liee.html',
-  ])
+  expect(paths(result.pages, sitemapSite.url)).toEqual(['/', '/liee.html', '/non-liee.html'])
 })
 
 test('a site of more than 20 pages is capped at 20', async () => {

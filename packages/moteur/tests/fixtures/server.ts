@@ -26,9 +26,7 @@ export async function serveFixture(site = 'site') {
       (body) =>
         file.endsWith('.redirect')
           ? response.writeHead(302, { location: body.trim().replaceAll('%SITE%', url) }).end()
-          : response
-              .writeHead(200, { 'content-type': type })
-              .end(body.replaceAll('%SITE%', url)),
+          : response.writeHead(200, { 'content-type': type }).end(body.replaceAll('%SITE%', url)),
       () =>
         readFile(new URL(`.${file}.401`, root), 'utf8').then(
           (body) => response.writeHead(401, { 'content-type': TYPES.html! }).end(body),

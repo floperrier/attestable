@@ -45,11 +45,7 @@ test('robots.txt keeps the crawl out of the branch it forbids', async () => {
   // `/prive/public.html` est réautorisée nommément, `/ouvert/interdite.html`
   // n'est interdite que par un motif à joker, et le groupe `Bingbot` n'interdit
   // rien à ce crawl.
-  expect(paths(result.pages, robotsSite.url)).toEqual([
-    '/',
-    '/prive/public.html',
-    '/publique.html',
-  ])
+  expect(paths(result.pages, robotsSite.url)).toEqual(['/', '/prive/public.html', '/publique.html'])
   // Une page interdite n'est pas une page injoignable : elle rétrécit le
   // périmètre, elle ne rend pas le relevé partiel.
   expect(result.partial).toBe(false)

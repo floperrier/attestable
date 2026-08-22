@@ -50,7 +50,9 @@ const LOOPBACK_V4 = subnets('ipv4', [['127.0.0.0', 8]])
 // IPv6 too.
 const PRIVATE_V6 = subnets('ipv6', [
   ...PRIVATE_V6_RANGES,
-  ...PRIVATE_V4_RANGES.map(([address, prefix]) => [`::ffff:${hextets(address)}`, prefix + 96] as const),
+  ...PRIVATE_V4_RANGES.map(
+    ([address, prefix]) => [`::ffff:${hextets(address)}`, prefix + 96] as const,
+  ),
 ])
 
 const HTTP_TIMEOUT = 5_000
@@ -259,9 +261,7 @@ async function resolvesPublic(hostname: string): Promise<boolean | undefined> {
 
 function isPublicAddress(address: string): boolean {
   if (ALLOW_LOOPBACK && (address === '::1' || LOOPBACK_V4.check(address, 'ipv4'))) return true
-  return isIPv4(address)
-    ? !PRIVATE_V4.check(address, 'ipv4')
-    : !PRIVATE_V6.check(address, 'ipv6')
+  return isIPv4(address) ? !PRIVATE_V4.check(address, 'ipv4') : !PRIVATE_V6.check(address, 'ipv6')
 }
 
 /** The two hextets an IPv4 address is written as inside an IPv4-mapped IPv6 address. */
