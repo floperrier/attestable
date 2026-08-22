@@ -2,10 +2,11 @@
 
 Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all operations.
 
-> **État au moment de la configuration** : ce dépôt n'a pas encore de `git
-> remote`. Les commandes `gh issue` ci-dessous échoueront tant que le dépôt
-> GitHub n'existe pas. La spec v1 vit provisoirement dans `docs/spec-v1.md` et
-> devra être publiée en issue une fois le remote en place.
+> **État** : dépôt `floperrier/attestable`, privé. La spec v1 est publiée en
+> issue #1 avec le label `ready-for-agent` ; `docs/spec-v1.md` en garde une copie
+> versionnée. Le dépôt devra passer en public avant la publication de l'Action
+> GitHub, qui est le canal de distribution du produit.
+
 ## Conventions
 
 - **Create an issue**: `gh issue create --title "..." --body "..."`. Use a heredoc for multi-line bodies.
