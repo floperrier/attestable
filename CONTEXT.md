@@ -55,6 +55,31 @@ _Avoid_: attestation, certificat, mention légale
 Le document, également obligatoire, décrivant la trajectoire de mise en conformité sur plusieurs années.
 _Avoid_: feuille de route, plan d'action
 
+## Identifiants de code
+
+Le code est en anglais (ADR-0007). Un terme du glossaire n'a qu'un seul
+identifiant, celui-ci :
+
+| Terme | Identifiant |
+| --- | --- |
+| Relevé | `Survey`, `survey()` |
+| Non-conformité | `NonConformity` |
+| Critère RGAA | `Criterion`, champ `criterion` |
+| Règle axe | champ `axeRule`, `EXECUTED_RULES`, `criterionForRule()` |
+| Gravité | `Severity`, valeurs `critical` / `major` / `minor` |
+| Crawl | `crawl()` |
+| Périmètre | `scope` |
+| Site | `Site` |
+| Score de conformité | `score` |
+| Déclaration d'accessibilité | `AccessibilityStatement` |
+| Schéma pluriannuel | `MultiYearPlan` |
+| Agence | `Agency` |
+| Client | `Client` |
+| Portefeuille | `Portfolio` |
+
+Les intitulés des critères, la sortie de la CLI et les verbes de commande
+restent en français : ils sont lus par l'utilisateur, pas par le compilateur.
+
 ## Acteurs
 
 **Agence** :

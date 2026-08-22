@@ -1,48 +1,56 @@
 #!/usr/bin/env node
-import { analyser, type Releve } from './analyser.ts'
+import { survey, type Survey } from './survey.ts'
+import type { Severity } from './rgaa.ts'
 
-// La commande porte le mot du glossaire, `releve` ; `scan`, que CONTEXT.md
-// écarte, reste accepté parce que le ticket 01 l'énonce ainsi.
-const COMMANDES = ['releve', 'scan']
+// The command carries the glossary's word, `releve`; `scan`, which CONTEXT.md
+// rejects, stays accepted because ticket 01 words it that way. Both are
+// user-facing, hence French (ADR-0007).
+const COMMANDS = ['releve', 'scan']
 
-// 0 : relevé rendu. 2 : erreur d'exécution. Le code 1 est réservé au contrôle
-// échoué (seuil de gravité), qui appartient au ticket 06.
-const ERREUR_D_EXECUTION = 2
+// 0: survey rendered. 2: execution error. Exit code 1 is reserved for a failed
+// check (severity threshold), which belongs to ticket 06.
+const EXECUTION_ERROR = 2
 
-const [commande, url] = process.argv.slice(2)
+const SEVERITY_LABELS: Record<Severity, string> = {
+  critical: 'critique',
+  major: 'majeure',
+  minor: 'mineure',
+}
 
-if (commande === undefined || !COMMANDES.includes(commande) || url === undefined) {
+const [command, url] = process.argv.slice(2)
+
+if (command === undefined || !COMMANDS.includes(command) || url === undefined) {
   console.error('Usage : attestable releve <url>')
-  process.exit(ERREUR_D_EXECUTION)
+  process.exit(EXECUTION_ERROR)
 }
 
 try {
-  const releve = await analyser(url)
-  console.log(rendre(releve))
-} catch (erreur) {
-  console.error(`Relevé impossible : ${erreur instanceof Error ? erreur.message : erreur}`)
-  process.exit(ERREUR_D_EXECUTION)
+  console.log(render(await survey(url)))
+} catch (error) {
+  console.error(`Relevé impossible : ${error instanceof Error ? error.message : error}`)
+  process.exit(EXECUTION_ERROR)
 }
 
-function rendre(releve: Releve): string {
-  const lignes = [`Relevé de ${releve.urlDepart}`, '']
+function render(result: Survey): string {
+  const lines = [`Relevé de ${result.startUrl}`, '']
 
-  if (releve.nonConformites.length === 0) {
-    lignes.push('Aucune non-conformité constatée sur les critères examinés.')
+  if (result.nonConformities.length === 0) {
+    lines.push('Aucune non-conformité constatée sur les critères examinés.')
   } else {
-    for (const n of releve.nonConformites) {
-      const fois = n.occurrences > 1 ? ` (${n.occurrences} occurrences)` : ''
-      lignes.push(`  ${n.gravite.padEnd(8)} ${n.critere.padEnd(5)} ${n.intitule}${fois}`)
-      lignes.push(`  ${' '.repeat(8)} ${' '.repeat(5)} règle axe : ${n.regleAxe}`)
+    for (const n of result.nonConformities) {
+      const times = n.occurrences > 1 ? ` (${n.occurrences} occurrences)` : ''
+      const severity = SEVERITY_LABELS[n.severity]
+      lines.push(`  ${severity.padEnd(8)} ${n.criterion.padEnd(5)} ${n.label}${times}`)
+      lines.push(`  ${' '.repeat(8)} ${' '.repeat(5)} règle axe : ${n.axeRule}`)
     }
-    lignes.push('', `${releve.nonConformites.length} non-conformités constatées.`)
+    lines.push('', `${result.nonConformities.length} non-conformités constatées.`)
   }
 
-  // ADR-0002 : un relevé ne conclut jamais à la conformité.
-  lignes.push(
+  // ADR-0002: a survey never concludes that a site is conformant.
+  lines.push(
     '',
     "Constat automatisé, et non un audit : seul l'examen humain des 106 critères",
     'RGAA peut conclure à la conformité.',
   )
-  return lignes.join('\n')
+  return lines.join('\n')
 }

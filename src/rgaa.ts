@@ -1,40 +1,43 @@
 /**
- * Correspondance règle axe → critère RGAA, et gravité du critère.
+ * The axe-rule → RGAA-criterion mapping, and the severity of each criterion.
  *
- * C'est l'actif du projet (ADR-0003) : le seul endroit où se décide ce qu'un
- * constat automatisé veut dire au regard du référentiel. Elle est aussi la
- * liste close des règles axe exécutées : une règle absente d'ici ne produit
- * aucune non-conformité, faute de pouvoir être rattachée à un critère.
+ * This is the project's asset (ADR-0003): the only place where what an
+ * automated finding means with regard to the référentiel is decided. It is also
+ * the closed list of axe rules that get executed — a rule missing from here
+ * produces no non-conformity at all, for want of a criterion to attach it to.
  *
- * La gravité classe selon l'impact d'usage, jamais selon la difficulté de
- * correction, et se décide par critère.
+ * Severity classifies by impact on use, never by how hard a fix is, and is
+ * decided per criterion.
  *
- * À revoir à chaque version du RGAA et d'axe-core. RGAA 4.1, axe-core 4.13.
+ * To be revisited at every RGAA and axe-core release. RGAA 4.1, axe-core 4.13.
+ *
+ * Labels stay in French on purpose: they are the référentiel's own wording, and
+ * they are shown to the user as-is (ADR-0007).
  */
 
-export type Gravite = 'critique' | 'majeure' | 'mineure'
+export type Severity = 'critical' | 'major' | 'minor'
 
-export type Critere = { numero: string; intitule: string; gravite: Gravite }
+export type Criterion = { number: string; label: string; severity: Severity }
 
-const CRITERES = {
-  '1.1': { intitule: "Image porteuse d'information sans alternative textuelle", gravite: 'critique' },
-  '2.1': { intitule: 'Cadre sans titre', gravite: 'majeure' },
-  '3.2': { intitule: 'Contraste insuffisant entre le texte et son arrière-plan', gravite: 'majeure' },
-  '5.7': { intitule: 'Tableau de données sans en-têtes correctement associés', gravite: 'majeure' },
-  '6.1': { intitule: 'Lien sans intitulé', gravite: 'critique' },
-  '8.3': { intitule: 'Langue par défaut de la page non indiquée', gravite: 'majeure' },
-  '8.4': { intitule: 'Code de langue non pertinent', gravite: 'mineure' },
-  '8.5': { intitule: 'Page sans titre', gravite: 'majeure' },
-  '8.7': { intitule: 'Changement de langue non signalé', gravite: 'mineure' },
-  '9.1': { intitule: 'Hiérarchie des titres rompue', gravite: 'mineure' },
-  '9.3': { intitule: 'Liste incorrectement structurée', gravite: 'mineure' },
-  '10.6': { intitule: 'Lien non visible par rapport au texte environnant', gravite: 'mineure' },
-  '11.1': { intitule: 'Champ de formulaire sans étiquette', gravite: 'critique' },
-  '11.9': { intitule: 'Bouton sans intitulé', gravite: 'critique' },
-  '12.6': { intitule: 'Zones de regroupement absentes', gravite: 'mineure' },
-} as const satisfies Record<string, Omit<Critere, 'numero'>>
+const CRITERIA = {
+  '1.1': { label: "Image porteuse d'information sans alternative textuelle", severity: 'critical' },
+  '2.1': { label: 'Cadre sans titre', severity: 'major' },
+  '3.2': { label: 'Contraste insuffisant entre le texte et son arrière-plan', severity: 'major' },
+  '5.7': { label: 'Tableau de données sans en-têtes correctement associés', severity: 'major' },
+  '6.1': { label: 'Lien sans intitulé', severity: 'critical' },
+  '8.3': { label: 'Langue par défaut de la page non indiquée', severity: 'major' },
+  '8.4': { label: 'Code de langue non pertinent', severity: 'minor' },
+  '8.5': { label: 'Page sans titre', severity: 'major' },
+  '8.7': { label: 'Changement de langue non signalé', severity: 'minor' },
+  '9.1': { label: 'Hiérarchie des titres rompue', severity: 'minor' },
+  '9.3': { label: 'Liste incorrectement structurée', severity: 'minor' },
+  '10.6': { label: 'Lien non visible par rapport au texte environnant', severity: 'minor' },
+  '11.1': { label: 'Champ de formulaire sans étiquette', severity: 'critical' },
+  '11.9': { label: 'Bouton sans intitulé', severity: 'critical' },
+  '12.6': { label: 'Zones de regroupement absentes', severity: 'minor' },
+} as const satisfies Record<string, Omit<Criterion, 'number'>>
 
-const RATTACHEMENT: Record<string, keyof typeof CRITERES> = {
+const RULE_TO_CRITERION: Record<string, keyof typeof CRITERIA> = {
   'area-alt': '1.1',
   'image-alt': '1.1',
   'input-image-alt': '1.1',
@@ -63,11 +66,11 @@ const RATTACHEMENT: Record<string, keyof typeof CRITERES> = {
   region: '12.6',
 }
 
-/** Les règles axe que le relevé exécute : celles, et seulement celles, qu'il sait rattacher. */
-export const REGLES_EXECUTEES = Object.keys(RATTACHEMENT)
+/** The axe rules a survey executes: those, and only those, it can attach to a criterion. */
+export const EXECUTED_RULES = Object.keys(RULE_TO_CRITERION)
 
-/** Le critère RGAA que porte une règle axe, ou `undefined` si la règle n'est pas rattachée. */
-export function critereDeLaRegle(regleAxe: string): Critere | undefined {
-  const numero = RATTACHEMENT[regleAxe]
-  return numero === undefined ? undefined : { numero, ...CRITERES[numero] }
+/** The RGAA criterion an axe rule carries, or `undefined` when the rule is unattached. */
+export function criterionForRule(axeRule: string): Criterion | undefined {
+  const number = RULE_TO_CRITERION[axeRule]
+  return number === undefined ? undefined : { number, ...CRITERIA[number] }
 }
