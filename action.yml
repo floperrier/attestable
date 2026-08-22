@@ -32,7 +32,10 @@ runs:
         corepack enable
         # Le moteur seul : l'application web du dépôt n'a rien à faire dans une
         # intégration continue qui relève un site.
-        pnpm install --prod --frozen-lockfile --filter @attestable/moteur
+        # --ignore-scripts : le `prepare` de la racine installe les hooks de
+        # pre-commit, et husky est une devDependency qu'un install de production
+        # n'a pas. Sans lui, l'install échoue et l'Action avec.
+        pnpm install --prod --frozen-lockfile --ignore-scripts --filter @attestable/moteur
         pnpm --filter @attestable/moteur exec playwright install --with-deps chromium
 
     - name: Relevé
