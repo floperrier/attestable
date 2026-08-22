@@ -12,7 +12,8 @@ const TYPES: Record<string, string> = {
  *
  * A sitemap declares absolute URLs, which a fixture cannot know before the port
  * is drawn: `%SITE%` in a served file stands for the origin, substituted here.
- * A `.redirect` file is served as a redirection to the URL it holds.
+ * A `.redirect` file is served as a redirection to the URL it holds, and a
+ * `.401` file as the page a site behind a login answers with.
  */
 export async function serveFixture(site = 'site') {
   const root = new URL(`./${site}/`, import.meta.url)
@@ -28,7 +29,11 @@ export async function serveFixture(site = 'site') {
           : response
               .writeHead(200, { 'content-type': type })
               .end(body.replaceAll('%SITE%', url)),
-      () => response.writeHead(404).end(),
+      () =>
+        readFile(new URL(`.${file}.401`, root), 'utf8').then(
+          (body) => response.writeHead(401, { 'content-type': TYPES.html! }).end(body),
+          () => response.writeHead(404).end(),
+        ),
     )
   })
   await new Promise<void>((ready) => server.listen(0, '127.0.0.1', ready))

@@ -29,13 +29,37 @@ export type Survey = {
   blockedByRobots: boolean
 }
 
+/** Where a crawl is, in pages traitées sur total estimé. */
+export type Progress = { pagesProcessed: number; estimatedPages: number }
+
+/**
+ * A crawl that produced no relevé at all, and knows which of it. A site that
+ * asks for credentials and a site that does not answer are two different
+ * constats, and neither is a site without non-conformities.
+ */
+export class SurveyFailure extends Error {
+  readonly status: 'auth_required' | 'unreachable'
+
+  constructor(status: 'auth_required' | 'unreachable', message: string) {
+    super(message)
+    this.status = status
+  }
+}
+
 /**
  * The main seam: crawls the site within its périmètre, runs the axe rules
  * attached to the référentiel on every page, and returns a single finding
  * expressed in RGAA criteria. A non-conformity found on several pages stays one
  * non-conformity, and remembers where it appears.
+ *
+ * `onProgress` is called once per page traitée, which is how a caller that
+ * persists the relevé makes the crawl observable from outside.
  */
-export async function survey(url: string, scope: Scope = DEFAULT_SCOPE): Promise<Survey> {
+export async function survey(
+  url: string,
+  scope: Scope = DEFAULT_SCOPE,
+  onProgress: (progress: Progress) => void | Promise<void> = () => {},
+): Promise<Survey> {
   // The trust boundary comes first: nothing is launched towards an address this
   // crawler must not reach, nor towards a site that forbids it.
   await assertPublicUrl(url)
@@ -57,8 +81,21 @@ export async function survey(url: string, scope: Scope = DEFAULT_SCOPE): Promise
     const pages: string[] = []
     const nonConformities = new Map<string, NonConformity>()
     let unreachable = 0
+    let authRequired = false
+    // 401 only: a 403 is a refusal, and a site that refuses a crawler outright
+    // is not a site behind a login. It stays injoignable, which is what it is.
+    const onUnreachable = (status?: number) => {
+      unreachable++
+      authRequired ||= status === 401
+    }
 
-    for await (const page of crawl(context, url, scope, permission, () => unreachable++)) {
+    for await (const { page, estimatedPages } of crawl(
+      context,
+      url,
+      scope,
+      permission,
+      onUnreachable,
+    )) {
       const pageUrl = page.url()
       pages.push(pageUrl)
       const results = await new AxeBuilder({ page }).withRules(EXECUTED_RULES).analyze()
@@ -81,12 +118,18 @@ export async function survey(url: string, scope: Scope = DEFAULT_SCOPE): Promise
           known.occurrences += violation.nodes.length
         }
       }
+
+      await onProgress({ pagesProcessed: pages.length, estimatedPages })
     }
 
     // A link going nowhere mid-crawl is skipped and the crawl carries on, but a
     // start URL that never loads leaves nothing constated: that is an error, not
     // a site without non-conformities.
-    if (pages.length === 0) throw new Error(`aucune page n'a pu être chargée depuis ${url}`)
+    if (pages.length === 0) {
+      throw authRequired
+        ? new SurveyFailure('auth_required', `authentification requise sur ${url}`)
+        : new SurveyFailure('unreachable', `aucune page n'a pu être chargée depuis ${url}`)
+    }
 
     return {
       startUrl: url,
@@ -101,7 +144,8 @@ export async function survey(url: string, scope: Scope = DEFAULT_SCOPE): Promise
   }
 }
 
-function bySeverityThenCriterion(a: NonConformity, b: NonConformity) {
+/** The order a relevé lists its non-conformités in: gravest first. */
+export function bySeverityThenCriterion(a: NonConformity, b: NonConformity) {
   const severity = SEVERITY_ORDER.indexOf(a.severity) - SEVERITY_ORDER.indexOf(b.severity)
   return severity !== 0 ? severity : a.criterion.localeCompare(b.criterion, 'fr', { numeric: true })
 }

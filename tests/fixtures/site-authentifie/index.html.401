@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Authentification requise — Attestable</title>
+  </head>
+  <body>
+    <main>
+      <h1>Authentification requise</h1>
+      <p>Ce site ne rend ses pages qu'à un visiteur connecté.</p>
+    </main>
+  </body>
+</html>

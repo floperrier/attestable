@@ -8,7 +8,9 @@
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
     "erasableSyntaxOnly": true,
-    "types": ["node"],
+    // `emscripten` for the in-memory Postgres the store tests run on: its types
+    // lean on the globals of the runtime it is compiled with.
+    "types": ["node", "emscripten"],
     "lib": ["es2023", "dom"]
   },
   "include": ["src", "tests"]

@@ -19,16 +19,20 @@ const NOT_A_PAGE =
  * but a redirection towards a private address interrupts it.
  *
  * The same `Page` is reused throughout, so a consumer must be done with it
- * before asking for the next one. `onUnreachable` is called for each page of the
- * périmètre that could not be loaded, which is what makes a relevé partial.
+ * before asking for the next one. Each page comes with the size the périmètre is
+ * known to have so far, capped, which is the denominator of the progression:
+ * before every page is loaded there is no telling what it links to.
+ * `onUnreachable` is called for each page of the périmètre that could not be
+ * loaded, with the HTTP status when there was one, which is what makes a relevé
+ * partial.
  */
 export async function* crawl(
   context: BrowserContext,
   startUrl: string,
   scope: Scope,
   robots: Robots,
-  onUnreachable: () => void,
-): AsyncGenerator<Page> {
+  onUnreachable: (status?: number) => void,
+): AsyncGenerator<{ page: Page; estimatedPages: number }> {
   const origin = new URL(startUrl).origin
   const refused = await refusePrivateAddresses(context)
   const declared = await sitemapPages(context, origin)
@@ -38,6 +42,7 @@ export async function* crawl(
   const surveyed = new Set<string>()
   const followLinks = declared.length === 0
   const page = await context.newPage()
+  let estimatedPages = 0
 
   while (queue.length > 0 && surveyed.size < scope.maxPages) {
     const [url, depth] = queue.shift()!
@@ -51,7 +56,7 @@ export async function* crawl(
       throw new Error(`redirection vers une adresse non publique, crawl interrompu : ${refusedUrl}`)
     }
     if (response === null || !response.ok()) {
-      onUnreachable()
+      onUnreachable(response?.status())
       continue
     }
 
@@ -61,14 +66,22 @@ export async function* crawl(
     const reached = inScope(page.url(), origin)
     if (reached === undefined || surveyed.has(reached)) continue
     surveyed.add(reached)
-    yield page
 
-    if (!followLinks || depth >= scope.maxDepth) continue
-    for (const link of await links(page, origin)) {
-      if (queued.has(link)) continue
-      queued.add(link)
-      queue.push([link, depth + 1])
+    // The frontier this page opens is queued before the page is handed over, so
+    // that what it links to counts in the périmètre it is announced with:
+    // otherwise the first page of a site is always announced as the only one.
+    if (followLinks && depth < scope.maxDepth) {
+      for (const link of await links(page, origin)) {
+        if (queued.has(link)) continue
+        queued.add(link)
+        queue.push([link, depth + 1])
+      }
     }
+
+    // Never less than what was already announced: a périmètre that shrinks as
+    // the queue drains would make a progression walk backwards.
+    estimatedPages = Math.max(estimatedPages, Math.min(scope.maxPages, surveyed.size + queue.length))
+    yield { page, estimatedPages }
   }
 }
 
