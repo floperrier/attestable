@@ -256,6 +256,7 @@ else
   gcloud projects create "$GCP_PROJECT_ID" || warn "création refusée : vérifier que l'identifiant est libre"
 fi
 step "Lier un compte de facturation. Cloud Run l'exige même pour rester dans le palier gratuit."
+note "Un compte de facturation ne paie qu'un nombre limité de projets, et le refus est un FAILED_PRECONDITION sur un quota, pas sur un droit. Délier un projet dormant libère une place ; l'augmentation se demande sur support.google.com/code/contact/billing_quota_increase et prend un jour ou deux."
 open_url "https://console.cloud.google.com/billing/linkedaccount?project=$GCP_PROJECT_ID"
 pause "Entrée quand la facturation est liée"
 step "Activation de Cloud Run et d'Artifact Registry."
