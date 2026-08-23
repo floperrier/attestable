@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import { score } from '../src/score.ts'
-import { survey } from '../src/survey.ts'
+import { survey } from '../src/engine.ts'
 import { serveFixture } from './fixtures/server.ts'
 
 let fixture: Awaited<ReturnType<typeof serveFixture>>

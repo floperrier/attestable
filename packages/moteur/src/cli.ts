@@ -2,7 +2,8 @@
 import { parseArgs } from 'node:util'
 import { failsThreshold, isThreshold, THRESHOLDS, type Threshold } from './threshold.ts'
 import { score } from './score.ts'
-import { survey, type Survey } from './survey.ts'
+import { survey } from './engine.ts'
+import type { Survey } from './survey.ts'
 import { SEVERITY_LABELS } from './rgaa.ts'
 
 // The command carries the glossary's word, `releve`; `scan`, which CONTEXT.md
