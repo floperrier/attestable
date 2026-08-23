@@ -259,7 +259,7 @@ write_env RESEND_API_KEY "$RESEND_API_KEY"
 
 stage "GCP : le projet du job de crawl"
 say "Le crawl tourne dans un job Cloud Run en europe-west9 (ADR-0005)."
-note "L'image du moteur n'existe pas encore : ce qui est provisionné ici, c'est le projet, sa facturation et le registre qui recevra l'image."
+note "Le projet, la facturation et le registre sont ce que cette étape provisionne. L'image, le job, ses secrets et la fédération d'identité existent déjà pour le déploiement courant : l'ADR-0005 et l'ADR-0008 en portent les noms et les régions."
 note "L'identifiant est unique chez Google : « attestable » est probablement pris, « attestable-releve » ou un suffixe le seront moins."
 ask_required GCP_PROJECT_ID "Identifiant du projet GCP :"
 if gcloud projects describe "$GCP_PROJECT_ID" >/dev/null 2>&1; then

@@ -5,8 +5,8 @@ d'exécution de deuxième génération, à partir d'une image contenant Playwrig
 son Chromium. Le job exécute `packages/moteur` sans modification : c'est le même
 code que la CLI, avec un vrai navigateur local. Il est déclenché à la demande par
 l'application web au moment où le relevé est créé, écrit son résultat
-directement en base — l'URL Neon lui est passée en variable d'environnement — et
-il n'y a pas de file : à cinq à vingt relevés par jour, il n'existe jamais deux
+directement en base — l'URL Neon lui vient du Secret Manager, voir l'amendement
+plus bas — et il n'y a pas de file : à cinq à vingt relevés par jour, il n'existe jamais deux
 crawls concurrents, et une file ne découplerait rien puisqu'aucun worker
 permanent n'existe. Un relevé resté « en cours » plus de quinze minutes est
 basculé en échec au moment où la page de progression le lit, sans ordonnanceur.
@@ -99,3 +99,25 @@ contrainte, et rien ne justifie de le relever.
 Ce qui n'est toujours pas mesuré : un site lent ou volumineux, où les vingt
 pages ne se chargent pas en quelques secondes. C'est là, et pas sur le nombre de
 pages, que le plafond de quinze minutes se jouera.
+
+## Amendement : les secrets sous clé, et une identité qui n'a qu'eux
+
+L'URL Neon et la clé Resend ne sont plus des variables en clair sur le job.
+Elles vivent dans le Secret Manager, répliquées en `europe-west9` comme le job,
+et le conteneur les reçoit par référence de version. `gcloud run jobs describe`
+ne montre plus aucun mot de passe, et une rotation devient une nouvelle version
+du secret plutôt qu'une modification du job.
+
+Le second geste comptait autant que le premier. Le job tournait sous le compte
+de service Compute par défaut, qui porte `roles/editor` sur tout le projet : y
+mettre un secret sous clé aurait été cosmétique, puisque la même identité pouvait
+lire tous les autres. Le job a désormais la sienne, `crawl-job`, qui ne détient
+que `roles/secretmanager.secretAccessor` sur ces deux secrets — et rien d'autre,
+nulle part.
+
+Deux identités, deux rôles, et aucune n'est celle de l'autre : `crawl-trigger`
+peut lancer le job sans rien lire, `crawl-job` peut lire ses secrets sans rien
+lancer.
+
+`APP_URL` reste une variable en clair : c'est une adresse publique, et la mettre
+sous clé confondrait la configuration avec le secret.
