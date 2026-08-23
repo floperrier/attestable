@@ -86,7 +86,7 @@ jobs:
   releve:
     runs-on: ubuntu-latest
     steps:
-      - uses: floperrier/attestable@main
+      - uses: floperrier/attestable@v1
         with:
           site: https://exemple.fr
           fail_on: critical
@@ -101,8 +101,8 @@ L'Action reprend la distinction des codes de sortie : un seuil atteint fait
 échouer le job, tandis qu'un relevé impossible est rendu en `::warning` et laisse
 le build passer, en disant que le seuil n'a pas été vérifié.
 
-Le dépôt doit être public pour que `uses:` résolve, et une version publiée
-remplacera `@main` par une étiquette.
+L'étiquette `@v1` suit les versions compatibles ; `@main` résout aussi, au prix
+de ce qui vient d'y être poussé.
 
 ## Le provisionnement
 
@@ -151,3 +151,14 @@ pnpm worker      # consomme le plus ancien relevé en attente
 `CONTEXT.md` porte le vocabulaire du projet, contraint par le référentiel et par
 le contrôle administratif ; `docs/adr/` porte les décisions difficiles à
 revenir dessus, dont la définition du score et le refus de conclure.
+
+## La licence
+
+[FSL-1.1-ALv2](LICENSE.md) : la Functional Source License, avec bascule en
+Apache 2.0 au deuxième anniversaire de chaque version. Lire, modifier, exécuter,
+relever ses propres sites et ceux de ses clients : tout cela est permis. Ce qui
+ne l'est pas, c'est en faire un service concurrent de celui-ci.
+
+Le choix suit ce que le projet vend, qui n'est pas le code : le service hébergé,
+la surveillance continue, et la table de correspondance tenue à jour au fil des
+versions du RGAA et d'axe-core.
