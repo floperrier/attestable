@@ -72,3 +72,23 @@ Sans file, il n'existe aucun réessai : un relevé qui échoue est un relevé
 échoué, et l'utilisateur relance. C'est acceptable pour une analyse gratuite et
 ça ne le sera plus quand un client payant attendra un relevé quotidien — c'est
 à ce moment-là qu'une orchestration durable devient justifiée, pas avant.
+
+## Amendement : les deux inconnues, mesurées
+
+Le job existe, en `europe-west9`, en deuxième génération, avec 2 Gio et 2 vCPU,
+à partir d'une image d'environ 1,5 Gio. Les deux choses que cette décision
+laissait à mesurer le sont.
+
+**Le démarrage à froid ne coûte pas ce qu'on craignait.** La première exécution
+d'un job neuf — donc image tirée à froid — a duré six secondes et demie de bout
+en bout pour un relevé d'une page, l'écriture en base arrivant quatre secondes
+après le début de la tâche. Cloud Run diffuse les couches de l'image au lieu de
+les attendre, et le poids de l'image ne se paie pas comme un téléchargement.
+
+**L'injection d'axe-core fonctionne telle quelle.** Le relevé produit dans le
+conteneur est le même que celui produit en local sur la même cible : même score,
+même non-conformité, même critère. L'agrégation cross-frame n'a pas cassé, et
+`setLegacyMode()` reste inutile.
+
+Ce qui n'est pas encore mesuré, parce que rien ne l'a exercé : vingt pages dans
+la même exécution, et le comportement au plafond de quinze minutes.
