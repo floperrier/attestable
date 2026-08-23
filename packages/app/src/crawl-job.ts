@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process'
+import { getVercelOidcTokenSync } from '@vercel/oidc'
 import { resolve } from 'node:path'
 
 /**
@@ -35,16 +36,20 @@ function startWorkerProcess(): void {
  * traded for a federated token, which impersonates the service account allowed
  * to run this one job.
  *
- * ponytail: the token is read from the environment, which is where Vercel puts
- * it for the invocation. Reach for `@vercel/oidc` if a long-lived instance ever
- * hands out a stale one.
+ * The token is not in the environment: inside a Function, Vercel puts it on the
+ * `x-vercel-oidc-token` header of the request, and only builds and local
+ * development see `VERCEL_OIDC_TOKEN`. Reading the wrong one works on a laptop
+ * and fails in production, which is exactly what it did.
  */
 async function runCloudRunJob(job: string): Promise<void> {
-  const identity = process.env.VERCEL_OIDC_TOKEN
   const audience = process.env.CRAWL_JOB_AUDIENCE
   const account = process.env.CRAWL_JOB_ACCOUNT
-  if (!identity || !audience || !account)
+  if (!audience || !account)
     throw new Error('CRAWL_JOB est configuré, mais pas la fédération qui l’autorise.')
+
+  // Header in a Function, environment variable on a development machine: this
+  // reads whichever is there, and says so when neither is.
+  const identity = getVercelOidcTokenSync()
 
   const federated = await post<{ access_token: string }>('https://sts.googleapis.com/v1/token', {
     body: {

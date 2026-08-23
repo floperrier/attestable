@@ -2,6 +2,14 @@ import { afterEach, expect, test, vi } from 'vitest'
 import { startCrawlJob } from '../src/crawl-job.ts'
 
 /**
+ * The identity comes from the library, not from the environment: inside a
+ * Function the token is a request header, and reading `VERCEL_OIDC_TOKEN`
+ * instead works on a laptop and fails in production. Mocking here is what makes
+ * the difference visible — no environment variable is stubbed for the token.
+ */
+vi.mock('@vercel/oidc', () => ({ getVercelOidcTokenSync: () => 'le-jeton-de-vercel' }))
+
+/**
  * What the deployment does when it asks Cloud Run for a relevé. The interest is
  * not the HTTP shape but what travels: the identity Vercel gives the deployment,
  * never a key, and a call aimed at the one job the service account may run.
@@ -15,7 +23,6 @@ function configured(): void {
   vi.stubEnv('CRAWL_JOB', JOB)
   vi.stubEnv('CRAWL_JOB_AUDIENCE', AUDIENCE)
   vi.stubEnv('CRAWL_JOB_ACCOUNT', ACCOUNT)
-  vi.stubEnv('VERCEL_OIDC_TOKEN', 'le-jeton-de-vercel')
 }
 
 /** The three answers Google gives, in the order they are asked for. */
@@ -94,7 +101,6 @@ test('a refused exchange leaves the relevé en attente rather than failing the r
 test('a configured job without its federation says so, and does not spawn a worker', async () => {
   vi.stubEnv('CRAWL_JOB', JOB)
   vi.stubEnv('CRAWL_JOB_AUDIENCE', undefined)
-  vi.stubEnv('VERCEL_OIDC_TOKEN', undefined)
   const complained = vi.spyOn(console, 'error').mockImplementation(() => {})
   const fetched = vi.fn()
   vi.stubGlobal('fetch', fetched)
