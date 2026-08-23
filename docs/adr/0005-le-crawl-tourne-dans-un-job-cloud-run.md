@@ -90,5 +90,12 @@ conteneur est le même que celui produit en local sur la même cible : même sco
 même non-conformité, même critère. L'agrégation cross-frame n'a pas cassé, et
 `setLegacyMode()` reste inutile.
 
-Ce qui n'est pas encore mesuré, parce que rien ne l'a exercé : vingt pages dans
-la même exécution, et le comportement au plafond de quinze minutes.
+**Le plafond de vingt pages tient largement.** Un relevé complet — vingt pages,
+le plafond du périmètre — a été produit en quarante-deux secondes, déclenché par
+l'application elle-même : huit secondes entre la demande enregistrée et le
+démarrage du job. Le plafond de quinze minutes de la tâche n'est donc pas la
+contrainte, et rien ne justifie de le relever.
+
+Ce qui n'est toujours pas mesuré : un site lent ou volumineux, où les vingt
+pages ne se chargent pas en quelques secondes. C'est là, et pas sur le nombre de
+pages, que le plafond de quinze minutes se jouera.
