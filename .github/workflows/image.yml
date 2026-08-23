@@ -1,0 +1,65 @@
+name: Image du moteur
+
+# L'ADR-0005 veut l'image poussée depuis la CI. Elle l'était depuis un poste,
+# ce qui rendait le déploiement dépendant d'une machine et de qui s'y connecte.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'packages/moteur/**'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/image.yml'
+  workflow_dispatch:
+
+env:
+  IMAGE: europe-west9-docker.pkg.dev/attestable-releve/attestable/moteur
+
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # Le jeton OIDC du dépôt : c'est lui qui s'échange contre le droit de
+      # pousser, et c'est pourquoi aucune clé de compte de service n'existe.
+      id-token: write
+    steps:
+      - uses: actions/checkout@v5
+
+      - id: auth
+        uses: google-github-actions/auth@v3
+        with:
+          project_id: attestable-releve
+          service_account: image-publisher@attestable-releve.iam.gserviceaccount.com
+          workload_identity_provider: projects/874288337866/locations/global/workloadIdentityPools/github/providers/attestable
+          token_format: access_token
+
+      - uses: docker/login-action@v3
+        with:
+          registry: europe-west9-docker.pkg.dev
+          username: oauth2accesstoken
+          password: ${{ steps.auth.outputs.access_token }}
+
+      - uses: docker/setup-buildx-action@v3
+
+      # linux/amd64 : Cloud Run ne prend pas d'ARM, et un runner qui changerait
+      # d'architecture produirait une image que le job refuse de démarrer.
+      - name: Construire et pousser
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: packages/moteur/Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: ${{ env.IMAGE }}:${{ github.sha }},${{ env.IMAGE }}:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - uses: google-github-actions/setup-gcloud@v3
+
+      # Le job pointe sur le commit, pas sur une étiquette mouvante : un relevé
+      # produit en production se rattache à un état exact du moteur.
+      - name: Déployer le job sur cette image
+        run: |
+          gcloud run jobs update attestable \
+            --region europe-west9 --project attestable-releve \
+            --image "$IMAGE:${{ github.sha }}"

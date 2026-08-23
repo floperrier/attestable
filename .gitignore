@@ -8,3 +8,4 @@ dist/
 .astro/
 .env
 .vercel
+gha-creds-*.json
