@@ -1,8 +1,14 @@
 name: Attestable — relevé RGAA
-description: >
-  Relève les non-conformités RGAA d'un site et fait échouer le build au-delà
-  d'un seuil de gravité. Constat automatisé, jamais un audit.
+# Sous les 125 caractères que le Marketplace accorde à une description : elle
+# tient sur une ligne dans une liste de résultats, et garde le refus de conclure.
+description: Relève les non-conformités RGAA d'un site et fait échouer le build au-delà d'un seuil de gravité. Jamais un audit.
 author: Attestable
+branding:
+  # L'œil du constat, pas la coche de la conformité : aucun relevé ne conclut
+  # (ADR-0002). Le bleu est celui de la marque, #2F5BD0, dans la palette que
+  # le Marketplace autorise.
+  icon: eye
+  color: blue
 
 inputs:
   site:
