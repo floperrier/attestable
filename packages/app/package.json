@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@attestable/moteur": "workspace:*",
+    "@vercel/oidc": "^3.8.5",
     "next": "^16.3.2",
     "pg": "^8.23.0",
     "react": "^19.2.8",

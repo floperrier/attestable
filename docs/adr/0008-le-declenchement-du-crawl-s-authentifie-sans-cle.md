@@ -1,7 +1,9 @@
 # Le déclenchement du crawl s'authentifie sans clé, par fédération d'identité
 
 L'application déclenche le job Cloud Run avec l'identité que Vercel donne au
-déploiement lui-même. Le jeton OIDC que Vercel injecte est échangé auprès de STS
+déploiement lui-même. Le jeton OIDC — posé sur l'en-tête `x-vercel-oidc-token`
+de la requête dans une fonction, et dans `VERCEL_OIDC_TOKEN` seulement en build
+et en local — est échangé auprès de STS
 contre un jeton fédéré, lequel endosse le compte de service `crawl-trigger`, seul
 autorisé à exécuter le job `attestable`. Aucune clé n'est stockée nulle part :
 ni dans le dépôt, ni dans les variables d'environnement de Vercel.
@@ -62,3 +64,9 @@ Enfin, une note d'exploitation qui a coûté une demi-heure : toute commande IAM
 de `gcloud` s'exécute contre le projet par défaut du poste, et échoue si l'API
 IAM y est désactivée. `--billing-project attestable-releve` est nécessaire sur
 chacune, même quand `--project` est déjà donné.
+
+Une deuxième note d'exploitation, celle-là payée en production : lire
+`process.env.VERCEL_OIDC_TOKEN` dans une fonction ne marche pas. La variable
+n'existe qu'en build et en développement local ; dans une fonction, le jeton est
+un en-tête de requête. `getVercelOidcTokenSync()` lit l'un puis l'autre, ce qui
+est la seule façon d'avoir le même code des deux côtés.
