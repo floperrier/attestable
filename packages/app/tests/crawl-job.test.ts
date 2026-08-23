@@ -51,24 +51,24 @@ test('the deployment trades its own identity for the right to run the job', asyn
   startCrawlJob()
   await vi.waitFor(() => expect(fetched).toHaveBeenCalledTimes(3))
 
-  // Le jeton de Vercel est ce qui est échangé, et l'audience nomme le provider
-  // qui a le droit de l'accepter.
+  // Vercel's token is what gets traded, and the audience names the provider
+  // allowed to accept it.
   const exchange = call(fetched, 0)
   expect(exchange.url).toBe('https://sts.googleapis.com/v1/token')
   expect(exchange.body).toMatchObject({ audience: AUDIENCE, subjectToken: 'le-jeton-de-vercel' })
 
-  // Puis le compte de service, endossé avec le jeton fédéré et pas une clé.
+  // Then the service account, impersonated with the federated token, not a key.
   const impersonation = call(fetched, 1)
   expect(impersonation.url).toContain(`${ACCOUNT}:generateAccessToken`)
   expect(impersonation.authorization).toBe('Bearer jeton-fédéré')
 
-  // Enfin le job, et lui seul.
+  // Finally the job, and only it.
   const run = call(fetched, 2)
   expect(run.url).toBe(`https://run.googleapis.com/v2/${JOB}:run`)
   expect(run.authorization).toBe('Bearer jeton-du-compte')
 })
 
-test('aucune clé ne part : rien dans les appels ne ressemble à un secret stocké', async () => {
+test('no key travels: nothing in the calls looks like a stored secret', async () => {
   configured()
   const fetched = googleAnswers()
   vi.stubGlobal('fetch', fetched)

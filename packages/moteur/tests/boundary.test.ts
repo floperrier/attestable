@@ -1,7 +1,7 @@
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 import { afterAll, beforeAll, expect, test } from 'vitest'
-import { survey } from '../src/survey.ts'
+import { survey } from '../src/engine.ts'
 import { serveFixture } from './fixtures/server.ts'
 
 let robotsSite: Awaited<ReturnType<typeof serveFixture>>

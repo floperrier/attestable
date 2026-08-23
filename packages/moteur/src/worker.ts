@@ -9,7 +9,8 @@ import {
   type Db,
   type SurveyStatus,
 } from './store.ts'
-import { survey, SurveyFailure } from './survey.ts'
+import { survey } from './engine.ts'
+import { SurveyFailure } from './survey.ts'
 
 /**
  * Runs the oldest relevé en attente to its end, and returns its identifier, or
