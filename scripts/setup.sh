@@ -189,7 +189,7 @@ finish() {
 # Tout part du domaine : Resend, Vercel et les DNS en dépendent.
 # ──────────────────────────────────────────────────────────────────────────
 
-TOTAL_STAGES=7
+TOTAL_STAGES=8
 
 # Le dépôt, quel que soit l'endroit d'où le script est lancé. Les variables
 # d'environnement vivent dans le paquet de l'application : c'est Next qui les
@@ -209,6 +209,19 @@ ask_required() {
     [[ -n "${!key}" ]] && return 0
     warn "Cette valeur est nécessaire. Ctrl-C pour reprendre plus tard."
   done
+}
+
+push_vercel_env() {
+  local key="$1" value="$2"
+  if [[ -z "$value" ]]; then
+    warn "$key est vide : à reporter à la main"
+    SKIPPED+=("variable Vercel $key")
+  elif printf '%s' "$value" | vercel env add "$key" production --cwd "$ROOT/packages/app" >/dev/null 2>&1; then
+    printf '   %s✓ posée%s sur Vercel : %s\n' "$GREEN" "$RESET" "$key"
+  else
+    warn "$key non posée sur Vercel : déjà présente, ou projet non lié"
+    SKIPPED+=("variable Vercel $key")
+  fi
 }
 
 banner "Attestable — provisionnement"
@@ -283,18 +296,6 @@ step "Report des variables d'environnement sur le projet de l'application."
 
 # Une variable posée sur Vercel sans jamais passer par l'écran : ni la clé
 # Resend ni le mot de passe de la base ne s'affichent.
-push_vercel_env() {
-  local key="$1" value="$2"
-  if [[ -z "$value" ]]; then
-    warn "$key est vide : à reporter à la main"
-    SKIPPED+=("variable Vercel $key")
-  elif printf '%s' "$value" | vercel env add "$key" production --cwd "$ROOT/packages/app" >/dev/null 2>&1; then
-    printf '   %s✓ posée%s sur Vercel : %s\n' "$GREEN" "$RESET" "$key"
-  else
-    warn "$key non posée sur Vercel : déjà présente, ou projet non lié"
-    SKIPPED+=("variable Vercel $key")
-  fi
-}
 
 if ! vercel project ls 2>/dev/null | grep -qw attestable-app; then
   warn "Le projet attestable-app n'existe pas encore : l'import n'a pas été fait."
@@ -315,6 +316,18 @@ step "Settings → Domains : app.attestable.fr sur attestable-app, attestable.fr
 step "Puis ajouter chez Infomaniak les records que Vercel affiche pour chacun."
 open_url "https://manager.infomaniak.com/v3/domains"
 pause "Entrée quand les deux domaines sont vérifiés"
+
+stage "La fédération d'identité, côté Vercel"
+say "Le déclenchement du job s'authentifie avec l'identité du déploiement, sans clé stockée (ADR-0008)."
+note "Le côté GCP est déjà monté : pool vercel, provider vercel-oidc, et un compte de service que seul le projet attestable-app en production peut endosser."
+open_url "https://vercel.com/floperriers-projects/attestable-app/settings/security"
+step "Activer Secure Backend Access (OIDC) sur le projet, en mode d'émetteur par équipe."
+note "Si le mode est Global, l'émetteur du provider GCP doit être https://oidc.vercel.com sans l'équipe : le dire ici plutôt que de le découvrir sur un 403."
+pause "Entrée quand l'OIDC est activé"
+push_vercel_env CRAWL_JOB "projects/attestable-releve/locations/europe-west9/jobs/attestable"
+push_vercel_env CRAWL_JOB_AUDIENCE "//iam.googleapis.com/projects/874288337866/locations/global/workloadIdentityPools/vercel/providers/vercel-oidc"
+push_vercel_env CRAWL_JOB_ACCOUNT "crawl-trigger@attestable-releve.iam.gserviceaccount.com"
+note "Sans CRAWL_JOB, l'application lance le worker d'à côté : c'est ce qu'une machine de développement fait, et il n'y a rien à configurer pour ça."
 
 stage "Le dépôt en public"
 say "L'Action ne se résout pas depuis un dépôt privé : uses: floperrier/attestable@main exige que le dépôt soit public."

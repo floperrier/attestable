@@ -119,14 +119,18 @@ récolte dans `packages/app/.env` — c'est le fichier que Next lit, et dont le
 worker lancé depuis l'application hérite. Il est relançable : chaque valeur déjà
 présente est proposée par défaut, et rien n'est créé deux fois.
 
-| Variable         | Lue par                               |
-| ---------------- | ------------------------------------- |
-| `DATABASE_URL`   | l'application et le worker            |
-| `RESEND_API_KEY` | l'annonce du relevé par email         |
-| `APP_URL`        | le lien vers le rapport, dans l'email |
+| Variable                                  | Lue par                                                |
+| ----------------------------------------- | ------------------------------------------------------ |
+| `DATABASE_URL`                            | l'application et le worker                             |
+| `RESEND_API_KEY`                          | l'annonce du relevé par email                          |
+| `APP_URL`                                 | le lien vers le rapport, dans l'email                  |
+| `CRAWL_JOB`                               | le job Cloud Run à déclencher, absent en développement |
+| `CRAWL_JOB_AUDIENCE`, `CRAWL_JOB_ACCOUNT` | la fédération qui autorise ce déclenchement (ADR-0008) |
 
 Sans `RESEND_API_KEY` ni `APP_URL`, le relevé est produit et enregistré : il
-n'est simplement pas annoncé.
+n'est simplement pas annoncé. Sans `CRAWL_JOB`, l'application lance le worker
+d'à côté au lieu du job Cloud Run — c'est ce qu'une machine de développement
+fait, et il n'y a rien à configurer pour ça.
 
 ## Le dépôt
 
