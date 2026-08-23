@@ -1,0 +1,22 @@
+name: Accessibilité
+
+# Le produit se relève lui-même : un outil qui vend la conformité et ne s'y
+# soumet pas tient un argument qu'il ne peut pas défendre. Et ça exerce l'Action
+# telle qu'un tiers l'installe, ce que ni les tests ni la publication ne font.
+on:
+  schedule:
+    # Le lundi matin. La vitrine change rarement, et vingt pages de crawl à
+    # chaque poussée ne diraient rien de plus qu'une fois par semaine.
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+jobs:
+  releve:
+    runs-on: ubuntu-latest
+    steps:
+      # L'étiquette, pas la branche : c'est ce que la fiche du Marketplace
+      # propose aux visiteurs, donc c'est ce qui doit être éprouvé.
+      - uses: floperrier/attestable@v1
+        with:
+          site: https://www.attestable.fr
+          fail_on: critical
